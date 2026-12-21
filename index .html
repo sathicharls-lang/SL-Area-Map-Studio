@@ -198,7 +198,7 @@
                     <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
                     <span>SL Area Map Studio</span>
                 </h1>
-                <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Official Edition (A3 & A4)</p>
+                <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Official Edition (A3 &amp; A4)</p>
             </div>
             <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
                 <i class="fa-solid fa-xmark text-base"></i>
@@ -233,7 +233,7 @@
                         <i class="fa-solid fa-palette text-emerald-600"></i><span>Color (No Labels)</span>
                     </button>
                     <button id="btn-style-black" onclick="setCustomBaseLayer('black')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-circle-half-stroke"></i><span>OSM B&W</span>
+                        <i class="fa-solid fa-circle-half-stroke"></i><span>OSM B&amp;W</span>
                     </button>
                     <button id="btn-style-google" onclick="setCustomBaseLayer('google')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                         <i class="fa-solid fa-globe"></i><span>Google Roads</span>
@@ -539,13 +539,13 @@
         const tileLayers = {
             white: null, // Pure white canvas (no raster tiles)
             blank: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 16, crossOrigin: true, attribution: 'Tiles © Esri'
+                maxZoom: 16, crossOrigin: true, attribution: 'Tiles &copy; Esri'
             }),
             blankcolor: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-                maxZoom: 19, crossOrigin: true, attribution: 'Tiles © Esri'
+                maxZoom: 19, crossOrigin: true, attribution: 'Tiles &copy; Esri'
             }),
             black: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19, crossOrigin: true, attribution: '© OpenStreetMap'
+                maxZoom: 19, crossOrigin: true, attribution: '&copy; OpenStreetMap'
             }),
             google: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
                 maxZoom: 20, crossOrigin: true, attribution: 'Google Maps'
