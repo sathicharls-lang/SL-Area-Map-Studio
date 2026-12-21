@@ -196,12 +196,11 @@
             display: none !important;
         }
         body.print-preview-active main {
-            position: fixed !important;
-            inset: 0 !important;
+            position: relative !important;
             width: var(--print-w) !important;
             height: var(--print-h) !important;
-            max-width: 100vw !important;
-            max-height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
             padding-left: 0 !important;
             margin: 0 !important;
             border: 1.5px solid #0f172a !important;
@@ -210,17 +209,30 @@
             background: #ffffff !important;
         }
         body.print-preview-active #map {
-            position: absolute !important;
-            inset: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
+            position: relative !important;
+            width: var(--print-w) !important;
+            height: var(--print-h) !important;
         }
         body.print-preview-active #map-title-banner {
+            position: absolute !important;
+            top: 10px !important;
             left: 50% !important;
             transform: translateX(-50%) !important;
+            margin: 0 !important;
+            z-index: 900 !important;
+        }
+        body.print-preview-active #north-arrow-fixed {
+            position: absolute !important;
+            top: 10px !important;
+            right: 12px !important;
+            z-index: 900 !important;
         }
         body.print-preview-active #standard-legend-box {
+            position: absolute !important;
+            bottom: 12px !important;
             left: 12px !important;
+            transform: none !important;
+            z-index: 900 !important;
         }
 
         /* Exact Print / PDF Styles with 5mm Narrow Margin Outer Frame */
@@ -235,14 +247,14 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: hidden !important;
+                position: relative !important;
                 background: #ffffff !important;
             }
             #sidebar, #sidebar-backdrop, #mobile-menu-btn, #zoom-widget, #print-frame, #toast-container {
                 display: none !important;
             }
             main {
-                position: fixed !important;
-                inset: 0 !important;
+                position: relative !important;
                 width: var(--print-w) !important;
                 height: var(--print-h) !important;
                 padding-left: 0 !important;
@@ -255,11 +267,11 @@
                 print-color-adjust: exact !important;
             }
             #map {
-                position: absolute !important;
-                inset: 0 !important;
-                width: 100% !important;
-                height: 100% !important;
+                position: relative !important;
+                width: var(--print-w) !important;
+                height: var(--print-h) !important;
                 background: #ffffff !important;
+                overflow: hidden !important;
             }
             .leaflet-tile-pane {
                 filter: grayscale(var(--road-grayscale)) contrast(var(--road-contrast)) brightness(var(--road-brightness)) !important;
@@ -274,22 +286,22 @@
                 box-shadow: none !important;
             }
             #map-title-banner {
-                position: fixed !important;
+                position: absolute !important;
                 top: 10px !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
-                max-width: 68vw !important;
+                max-width: 68% !important;
                 margin: 0 !important;
                 z-index: 900 !important;
             }
             #north-arrow-fixed {
-                position: fixed !important;
+                position: absolute !important;
                 top: 10px !important;
                 right: 12px !important;
                 z-index: 900 !important;
             }
             #standard-legend-box {
-                position: fixed !important;
+                position: absolute !important;
                 bottom: 12px !important;
                 left: 12px !important;
                 transform: none !important;
@@ -755,8 +767,8 @@
         const map = L.map('map', {
             center: [9.7445, 80.0682],
             zoom: REF_ZOOM,
-            zoomSnap: 0.25,
-            zoomDelta: 0.5,
+            zoomSnap: 0.05,
+            zoomDelta: 0.25,
             zoomControl: false
         });
 
@@ -1661,12 +1673,32 @@
         let printRestoreTimer = null;
         let isPrintLayoutActive = false;
 
-        function centerMapForPaper(paddingPx = 24) {
-            map.invalidateSize(true);
+        function waitForTilesToLoad(timeoutMs = 800) {
+            return new Promise((resolve) => {
+                if (!activeBaseLayer || typeof activeBaseLayer.once !== 'function') {
+                    return setTimeout(resolve, 250);
+                }
+                let done = false;
+                const finish = () => {
+                    if (done) return;
+                    done = true;
+                    resolve();
+                };
+                const timer = setTimeout(finish, timeoutMs);
+                activeBaseLayer.once('load', () => {
+                    clearTimeout(timer);
+                    setTimeout(finish, 80);
+                });
+            });
+        }
+
+        function centerMapForPaper(paddingPx = 12) {
+            map.invalidateSize({ pan: false, animate: false });
             if (gnItems.length > 0) {
                 const group = L.featureGroup(gnItems.map(i => i.layer));
                 map.fitBounds(group.getBounds(), { padding: [paddingPx, paddingPx], animate: false });
             }
+            applyZoomScaledWeights();
         }
 
         function preparePrintLayout() {
@@ -1674,7 +1706,7 @@
             applyPrintCssVars();
             isPrintLayoutActive = true;
             document.body.classList.add('print-preview-active');
-            centerMapForPaper(24);
+            centerMapForPaper(12);
         }
 
         function restorePrintLayout() {
@@ -1683,29 +1715,25 @@
             isPrintLayoutActive = false;
             document.body.classList.remove('print-preview-active');
             setTimeout(() => {
-                map.invalidateSize(true);
+                map.invalidateSize({ pan: false, animate: false });
                 updatePrintFrame();
             }, 150);
         }
 
-        function printPaperMap() {
+        async function printPaperMap() {
             preparePrintLayout();
-            setTimeout(() => {
-                map.invalidateSize(true);
-                if (gnItems.length > 0) {
-                    const group = L.featureGroup(gnItems.map(i => i.layer));
-                    map.fitBounds(group.getBounds(), { padding: [24, 24], animate: false });
-                }
-                window.print();
-                printRestoreTimer = setTimeout(restorePrintLayout, 1500);
-            }, 450);
+            await new Promise(r => setTimeout(r, 120));
+            centerMapForPaper(12);
+            await waitForTilesToLoad(800);
+            window.print();
+            printRestoreTimer = setTimeout(restorePrintLayout, 1500);
         }
 
         window.addEventListener('beforeprint', () => {
             if (!isPrintLayoutActive) {
                 preparePrintLayout();
             } else {
-                centerMapForPaper(24);
+                centerMapForPaper(12);
             }
         });
 
@@ -1716,8 +1744,9 @@
             try {
                 applyPrintCssVars();
                 document.body.classList.add('print-preview-active');
-                centerMapForPaper(24);
-                await new Promise(r => setTimeout(r, 450));
+                await new Promise(r => setTimeout(r, 120));
+                centerMapForPaper(12);
+                await waitForTilesToLoad(800);
 
                 const target = document.querySelector('main');
                 const rawCanvas = await html2canvas(target, {
