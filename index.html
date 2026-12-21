@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SL Area Map Studio - PHI Official Edition (A3 & A4)</title>
+    <title>SL Area Map Studio - PHI Official Edition (A3 &amp; A4)</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -20,17 +20,17 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Leaflet.GridLayer.GoogleMutant (For Google Roads No Labels API) -->
+    <!-- Leaflet.GridLayer.GoogleMutant -->
     <script src="https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js"></script>
 
-    <!-- Turf.js v7 (For Inward PHMM Offset Buffer & Geometry Cleanup) -->
+    <!-- Turf.js v7 -->
     <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
 
-    <!-- TopoJSON Server & Client v3 (For Exact Single-Stroke Shared Boundary Mesh) -->
+    <!-- TopoJSON Server & Client v3 -->
     <script src="https://unpkg.com/topojson-server@3/dist/topojson-server.min.js"></script>
     <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
 
-    <!-- Proj4js 2.9.2 for Sri Lanka SLD99 (EPSG:5235) -> WGS84 auto-conversion -->
+    <!-- Proj4js 2.9.2 for Sri Lanka SLD99 (EPSG:5235) -> WGS84 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
 
     <!-- html2canvas 1.4.1 for High-DPI A3/A4 PNG Export -->
@@ -65,19 +65,16 @@
             background: #ffffff;
         }
 
-        /* Apply filters & opacity ONLY to raster tiles so vector roads, GN/PHMM lines & icons stay crisp */
         .leaflet-tile-pane {
             filter: grayscale(var(--road-grayscale)) contrast(var(--road-contrast)) brightness(var(--road-brightness));
             opacity: var(--map-tile-opacity);
             transition: filter 0.15s ease, opacity 0.15s ease;
         }
 
-        /* Multiply blend mode for Ultra-Light GN Tint so roads stay 100% crisp */
         .gn-tint-multiply {
             mix-blend-mode: multiply;
         }
 
-        /* Sidebar always above map and print frame */
         #sidebar {
             z-index: 2000 !important;
         }
@@ -89,7 +86,6 @@
             touch-action: pan-y;
         }
 
-        /* A3 / A4 Print Frame Overlay */
         #print-frame {
             z-index: 500 !important;
             pointer-events: none;
@@ -106,19 +102,16 @@
             transform: translateX(-50%);
         }
 
-        /* Permanent Crisp North Arrow */
         #north-arrow-fixed {
             z-index: 600;
             print-color-adjust: exact;
             -webkit-print-color-adjust: exact;
         }
 
-        /* Collapsible Zoom Pill */
         #zoom-widget {
             z-index: 1200;
         }
 
-        /* Custom Coded Marker Badge */
         .phi-marker-badge {
             display: flex;
             align-items: center;
@@ -138,7 +131,6 @@
             cursor: grabbing;
         }
 
-        /* Draggable GN Division Indicator Labels */
         .gn-draggable-label {
             display: inline-block;
             white-space: nowrap;
@@ -184,7 +176,6 @@
             border-radius: 9999px;
         }
 
-        /* Temporary full-sheet layout applied right before window.print() */
         body.print-preview-active #sidebar,
         body.print-preview-active #sidebar-backdrop,
         body.print-preview-active #mobile-menu-btn,
@@ -233,7 +224,6 @@
             z-index: 900 !important;
         }
 
-        /* Exact Print / PDF Styles with 5mm Narrow Margin Outer Frame */
         @media print {
             @page {
                 size: var(--print-page-size, A3 landscape);
@@ -329,7 +319,7 @@
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden md:hidden"></div>
 
-    <!-- Left Control Sidebar (315px) -->
+    <!-- Left Control Sidebar (Exact 315px) -->
     <aside id="sidebar" class="fixed top-0 left-0 h-full max-h-screen w-[315px] max-w-[90vw] bg-white/95 backdrop-blur-md border-r border-slate-300 shadow-2xl flex flex-col overflow-hidden transform -translate-x-full md:translate-x-0 transition-transform duration-200">
         <!-- Header -->
         <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between gap-2 shrink-0">
@@ -359,7 +349,7 @@
                     </button>
                 </div>
                 <div id="sec-title-body" class="space-y-2">
-                    <input id="map-title-input" type="text" value="PHI Area Map - Atchuvely" oninput="updateMapTitle()" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
+                    <input id="map-title-input" type="text" value="Area Map - Atchuvely" oninput="updateMapTitle()" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
                     <div>
                         <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
                             <span>Title Font Size</span>
@@ -406,7 +396,6 @@
                         </button>
                     </div>
 
-                    <!-- Collapsible Google Maps API Key Panel -->
                     <div class="pt-2 border-t border-slate-200 space-y-1.5">
                         <div class="flex items-center justify-between">
                             <label class="text-[10px] font-bold text-slate-700 flex items-center gap-1">
@@ -430,7 +419,6 @@
                         </div>
                     </div>
 
-                    <!-- Map Opacity Slider -->
                     <div class="pt-2 border-t border-slate-200 space-y-1.5">
                         <div>
                             <div class="flex justify-between text-[10px] font-bold text-slate-700">
@@ -483,12 +471,12 @@
                 </div>
             </section>
 
-            <!-- 3. GN Boundaries (Clean Upload + IndexedDB Offline Cache) -->
+            <!-- 3. GN Boundaries (Strict 5-Element Scope) -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5 truncate">
                         <i class="fa-solid fa-draw-polygon text-slate-900"></i>
-                        <span class="truncate">3. GN எல்லைகள் (JSON/GeoJSON)</span>
+                        <span class="truncate">3. GN எல்லைகள்</span>
                     </span>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="clearGNLayers()" class="text-[10px] text-rose-600 hover:underline font-bold">Clear</button>
@@ -498,102 +486,89 @@
                     </div>
                 </div>
                 <div id="sec-gn-body" class="space-y-2">
-                    <!-- Compact IndexedDB Offline Cache Status & Clear -->
-                    <div class="flex items-center justify-between px-2 py-1 rounded-lg bg-white border border-slate-200 text-[9.5px]">
-                        <span id="idb-cache-status" class="text-slate-600 font-semibold truncate">Offline Cache: இல்லை</span>
-                        <button type="button" onclick="clearOfflineCache()" class="text-rose-600 hover:underline font-bold shrink-0 ml-1">Clear Cache</button>
+                    <!-- (1) Auto-fetch ./data/output.json + IndexedDB cache status + Clear Cache -->
+                    <div class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-1.5 text-[10px]">
+                        <span id="gn-cache-status" class="font-bold text-slate-700 truncate">./data/output.json ஏற்றப்படுகிறது...</span>
+                        <button type="button" onclick="clearOfflineCache()" class="shrink-0 text-rose-600 hover:underline font-bold">Clear Cache</button>
                     </div>
 
+                    <!-- (2) District Filter Dropdown -->
+                    <div>
+                        <label for="district-filter-select" class="block text-[10px] font-bold text-slate-700 mb-0.5">District Filter (மாவட்டம்)</label>
+                        <select id="district-filter-select" onchange="runGNSearch()" class="w-full px-2 py-1.5 text-[10px] font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
+                            <option value="ALL">All Districts</option>
+                        </select>
+                    </div>
+
+                    <!-- (3) GN Search Input + Results with + Add -->
+                    <div>
+                        <label for="gn-search-input" class="block text-[10px] font-bold text-slate-700 mb-0.5">Search GN Name / Code / DS</label>
+                        <input id="gn-search-input" type="text" oninput="runGNSearch()" placeholder="e.g. Atchuvely, J/287..." class="w-full px-2 py-1.5 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
+                    </div>
+                    <div id="gn-search-results" class="hidden max-h-36 overflow-y-auto slim-scroll bg-white border border-slate-200 rounded-lg divide-y divide-slate-100"></div>
+
+                    <!-- (4) Local Upload JSON / GeoJSON -->
                     <label class="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-2 cursor-pointer transition">
                         <i class="fa-solid fa-upload"></i>
                         <span>Upload JSON / GeoJSON</span>
                         <input type="file" id="gn-file-input" accept=".json,.geojson,.topojson" multiple class="hidden" onchange="handleGNUpload(event)">
                     </label>
 
+                    <!-- (5) Sample 3 GN (Atchuvely) -->
                     <button onclick="loadSampleGN()" class="w-full py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
                         <span>மாதிரி 3 GN எல்லைகள் (Atchuvely)</span>
                     </button>
 
-                    <!-- GN Differentiation Mode & Tint Opacity -->
+                    <!-- Compact Boundary & Label Styling Controls -->
                     <div class="pt-1 border-t border-slate-200 space-y-1.5">
-                        <div>
-                            <label for="gn-diff-mode-select" class="block text-[10px] font-bold text-slate-700 mb-0.5">GN Differentiation Mode</label>
-                            <select id="gn-diff-mode-select" onchange="restyleGNLayers()" class="w-full text-[10px] font-bold bg-white border border-slate-300 rounded-lg px-2 py-1">
-                                <option value="tint" selected>Ultra-Light Tint (Roads Clear)</option>
-                                <option value="ribbon">Inner Border Ribbon</option>
-                                <option value="none">None (White)</option>
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <select id="gn-diff-mode-select" onchange="restyleGNLayers()" class="text-[9.5px] font-bold bg-white border border-slate-300 rounded-lg px-1.5 py-1">
+                                <option value="tint" selected>Light Tint</option>
+                                <option value="ribbon">Inner Ribbon</option>
+                                <option value="none">White</option>
                             </select>
+                            <select id="mask-mode-select" onchange="updateInverseMask()" class="text-[9.5px] font-bold bg-white border border-slate-300 rounded-lg px-1.5 py-1">
+                                <option value="white">Mask: White</option>
+                                <option value="dim">Mask: Dim</option>
+                                <option value="off">Mask: Off</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-slate-700">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input id="single-stroke-toggle" type="checkbox" checked onchange="restyleGNLayers()" class="accent-slate-900">
+                                <span>Single-Stroke</span>
+                            </label>
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input id="scale-zoom-toggle" type="checkbox" checked onchange="applyZoomScaledWeights()" class="accent-blue-700">
+                                <span>Scale Zoom</span>
+                            </label>
                         </div>
                         <div>
                             <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
-                                <span>Tint Opacity (வண்ணத் தெளிவு)</span>
-                                <span id="gn-tint-opacity-val">18%</span>
+                                <span>GN கருப்புக் கோடு (Black Weight)</span>
+                                <span id="gn-weight-val">3 px</span>
                             </div>
-                            <input id="gn-tint-opacity-slider" type="range" min="0" max="40" step="1" value="18" oninput="updateGNTintOpacity()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-700">
+                            <input id="gn-weight-slider" type="range" min="1" max="10" step="0.5" value="3" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
                         </div>
-                    </div>
-
-                    <label class="flex items-center gap-2 text-[10px] font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer">
-                        <input id="single-stroke-toggle" type="checkbox" checked onchange="restyleGNLayers()" class="accent-slate-900 w-3.5 h-3.5">
-                        <span>TopoJSON Single-Stroke (பொது எல்லை ஒற்றைக் கோடு)</span>
-                    </label>
-
-                    <label class="flex items-center gap-2 text-[10px] font-bold text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1.5 cursor-pointer">
-                        <input id="scale-zoom-toggle" type="checkbox" checked onchange="applyZoomScaledWeights()" class="accent-blue-700 w-3.5 h-3.5">
-                        <span>Scale with Zoom (ஜூமுக்கு ஏற்ப உண்மையான அளவு)</span>
-                    </label>
-
-                    <div>
-                        <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
-                            <span>GN கருப்புக் கோடு (Black Weight)</span>
-                            <span id="gn-weight-val">3 px</span>
+                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
+                            <label class="flex items-center gap-1.5 cursor-pointer">
+                                <input id="master-gn-labels-toggle" type="checkbox" checked onchange="toggleMasterGNLabels(this.checked)" class="accent-slate-900">
+                                <span>GN Labels</span>
+                            </label>
+                            <button type="button" onclick="resetGNLabels()" class="text-blue-700 hover:underline text-[9.5px]">Reset Labels</button>
                         </div>
-                        <input id="gn-weight-slider" type="range" min="1" max="10" step="0.5" value="3" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
-                    </div>
-
-                    <div class="flex items-center justify-between pt-1 border-t border-slate-200">
-                        <span class="text-[10px] font-bold text-slate-600">வெளிப் பகுதி மறைப்பு (Mask):</span>
-                        <select id="mask-mode-select" onchange="updateInverseMask()" class="text-[10px] font-bold bg-white border border-slate-300 rounded-md px-1.5 py-1">
-                            <option value="white">White (அச்சுக்கு)</option>
-                            <option value="dim">Dim (மங்கல்)</option>
-                            <option value="off">Off</option>
-                        </select>
-                    </div>
-
-                    <!-- Draggable GN Division Indicators / Labels Editor -->
-                    <div class="pt-2 border-t border-slate-200 space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-bold text-slate-800 flex items-center gap-1">
-                                <i class="fa-solid fa-tag text-blue-700"></i>
-                                <span>GN Division Labels (Drag on Map)</span>
-                            </span>
-                            <button onclick="resetGNLabels()" class="text-[9px] font-bold text-blue-700 hover:underline">Reset Labels</button>
-                        </div>
-                        <label class="flex items-center gap-2 text-[10px] font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2 py-1 cursor-pointer">
-                            <input id="master-gn-labels-toggle" type="checkbox" checked onchange="toggleMasterGNLabels(this.checked)" class="accent-slate-900 w-3.5 h-3.5">
-                            <span>Show All GN Labels</span>
-                        </label>
                         <div class="grid grid-cols-2 gap-1.5">
-                            <div>
-                                <div class="flex justify-between text-[9px] text-slate-600 font-semibold">
-                                    <span>Font Size</span>
-                                    <span id="gn-label-size-val">11px</span>
-                                </div>
-                                <input id="gn-label-size-slider" type="range" min="8" max="18" step="1" value="11" oninput="updateAllGNLabelStyles()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
-                            </div>
-                            <div>
-                                <label class="block text-[9px] text-slate-600 font-semibold">Label Style</label>
-                                <select id="gn-label-style-select" onchange="updateAllGNLabelStyles()" class="w-full text-[9px] font-bold bg-white border border-slate-300 rounded-md px-1 py-0.5">
-                                    <option value="boxed">Boxed White</option>
-                                    <option value="plain">Plain Text Bold</option>
-                                    <option value="dark">Dark Badge</option>
-                                </select>
-                            </div>
+                            <input id="gn-label-size-slider" type="range" min="8" max="18" step="1" value="11" oninput="updateAllGNLabelStyles()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900 self-center">
+                            <select id="gn-label-style-select" onchange="updateAllGNLabelStyles()" class="text-[9.5px] font-bold bg-white border border-slate-300 rounded-md px-1.5 py-0.5">
+                                <option value="boxed">Boxed White</option>
+                                <option value="plain">Plain Text</option>
+                                <option value="dark">Dark Badge</option>
+                            </select>
                         </div>
                     </div>
 
-                    <div id="gn-list" class="space-y-1.5 max-h-36 overflow-y-auto slim-scroll"></div>
+                    <div id="gn-list" class="space-y-1.5 max-h-32 overflow-y-auto slim-scroll"></div>
                 </div>
             </section>
 
@@ -738,10 +713,10 @@
 
         <!-- Editable Map Title Header -->
         <div id="map-title-banner" class="fixed top-3 left-1/2 md:left-[calc(50%+157px)] -translate-x-1/2 z-[600] bg-white/95 border-2 border-slate-900 px-4 py-1.5 rounded-lg shadow-md pointer-events-none">
-            <h2 id="map-title-display" style="font-size: 18px;" class="font-extrabold text-slate-900 tracking-wide whitespace-nowrap">PHI Area Map - Atchuvely</h2>
+            <h2 id="map-title-display" style="font-size: 18px;" class="font-extrabold text-slate-900 tracking-wide whitespace-nowrap">Area Map - Atchuvely</h2>
         </div>
 
-        <!-- Permanent Crisp SVG North Direction Arrow (N ↑) -->
+        <!-- Permanent Crisp SVG North Direction Arrow -->
         <div id="north-arrow-fixed" class="fixed top-3 right-3 bg-white/95 border-2 border-slate-900 rounded-xl shadow-md px-2.5 py-1.5 flex flex-col items-center justify-center pointer-events-none select-none">
             <span class="text-xs font-extrabold text-slate-900 leading-none mb-0.5 tracking-widest">N</span>
             <svg width="24" height="30" viewBox="0 0 26 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="North Arrow">
@@ -770,8 +745,6 @@
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>Private Inst.</div>
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>Irrigation/Other</div>
             </div>
-
-            <!-- Dynamic Pinned Landmarks appended inside #standard-legend-box -->
             <div id="legend-pinned-landmarks" class="hidden pt-1 mt-1 border-t border-slate-300">
                 <div class="font-extrabold text-[9.5px] uppercase tracking-wide text-slate-800 mb-0.5">PINNED LANDMARKS</div>
                 <div id="legend-pinned-list" class="grid grid-cols-1 gap-y-0.5 text-[8.5px] font-semibold"></div>
@@ -802,7 +775,7 @@
     <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[3000] space-y-1 pointer-events-none"></div>
 
     <script>
-        // 1. Register Sri Lanka SLD99 (EPSG:5235) projection for Survey Dept JSON files
+        // 1. Register Sri Lanka SLD99 (EPSG:5235) projection
         if (window.proj4) {
             proj4.defs("EPSG:5235", "+proj=tmerc +lat_0=7.000471527777778 +lon_0=80.77171308333333 +k=0.9999238418 +x_0=500000 +y_0=500000 +ellps=evrst30 +towgs84=-0.293,766.95,87.713,-0.195704,-1.695068,-3.473016,-0.039338 +units=m +no_defs");
         }
@@ -818,12 +791,10 @@
             zoomControl: false
         });
 
-        // Dedicated pane for Ultra-Light GN Tint with mix-blend-mode: multiply so roads stay crisp
         map.createPane('gnTintPane');
         map.getPane('gnTintPane').style.zIndex = 340;
         map.getPane('gnTintPane').classList.add('gn-tint-multiply');
 
-        // Prevent sidebar scroll/click from leaking to Leaflet map
         const sidebarEl = document.getElementById('sidebar');
         if (sidebarEl && window.L && L.DomEvent) {
             L.DomEvent.disableScrollPropagation(sidebarEl);
@@ -865,13 +836,15 @@
         let gmapsScriptLoaded = false;
 
         (function initGmapsKeyUI() {
-            const saved = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
-            if (saved) {
-                document.getElementById('gmaps-api-key-input').value = saved;
-                const st = document.getElementById('gmaps-api-status');
-                st.textContent = 'API Key சேமிக்கப்பட்டுள்ளது (Local).';
-                st.className = 'text-emerald-700 font-bold';
-            }
+            try {
+                const saved = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
+                if (saved) {
+                    document.getElementById('gmaps-api-key-input').value = saved;
+                    const st = document.getElementById('gmaps-api-status');
+                    st.textContent = 'API Key சேமிக்கப்பட்டுள்ளது (Local).';
+                    st.className = 'text-emerald-700 font-bold';
+                }
+            } catch (e) {}
         })();
 
         function toggleApiKeySection() {
@@ -892,7 +865,7 @@
                 st.className = 'text-rose-600 font-bold';
                 return;
             }
-            localStorage.setItem(GMAPS_KEY_STORAGE, key);
+            try { localStorage.setItem(GMAPS_KEY_STORAGE, key); } catch (e) {}
             st.textContent = 'Key சேமிக்கப்பட்டது! மேலே API பட்டனைத் தட்டவும்.';
             st.className = 'text-emerald-700 font-bold';
             gmapsScriptLoaded = false;
@@ -904,7 +877,7 @@
         }
 
         function clearGoogleMapsApiKey() {
-            localStorage.removeItem(GMAPS_KEY_STORAGE);
+            try { localStorage.removeItem(GMAPS_KEY_STORAGE); } catch (e) {}
             document.getElementById('gmaps-api-key-input').value = '';
             const st = document.getElementById('gmaps-api-status');
             st.textContent = 'Key நீக்கப்பட்டது — இலவச மேப் இயங்கும்.';
@@ -931,7 +904,7 @@
 
         async function setCustomBaseLayer(style) {
             if (style === 'gmapsapi') {
-                const key = localStorage.getItem(GMAPS_KEY_STORAGE) || document.getElementById('gmaps-api-key-input').value.trim();
+                const key = (localStorage.getItem(GMAPS_KEY_STORAGE) || document.getElementById('gmaps-api-key-input').value || '').trim();
                 const st = document.getElementById('gmaps-api-status');
                 if (!key) {
                     st.textContent = 'முதலில் API Key-ஐ உள்ளிட்டு Apply Key அழுத்தவும்.';
@@ -1003,7 +976,7 @@
             return Math.min(18, Math.max(0.8, scaled));
         }
 
-        // 3. Vector Roads Overlay (Overpass API)
+        // Vector Roads Overlay (Overpass API)
         let osmRoadsLayer = null;
         let osmRoadRawData = null;
 
@@ -1137,8 +1110,7 @@
 
         function toggleLegendVisibility() {
             const show = document.getElementById('show-legend-toggle').checked;
-            const box = document.getElementById('standard-legend-box');
-            box.style.display = show ? 'flex' : 'none';
+            document.getElementById('standard-legend-box').style.display = show ? 'flex' : 'none';
         }
 
         function showToast(msg, type = 'info') {
@@ -1151,18 +1123,19 @@
             setTimeout(() => el.remove(), 2600);
         }
 
-        // IndexedDB Offline Cache Helper for Uploaded GN Boundaries
-        const IDB_DB_NAME = 'sl_area_map_cache_db';
-        const IDB_STORE_NAME = 'gn_datasets';
+        // IndexedDB Offline Cache for output.json
+        const IDB_NAME = 'sl_area_map_cache_db';
+        const IDB_STORE = 'datasets';
+        const IDB_KEY = 'output_topojson';
 
         function openCacheDB() {
             return new Promise((resolve, reject) => {
                 if (!window.indexedDB) return reject(new Error('IndexedDB unavailable'));
-                const req = indexedDB.open(IDB_DB_NAME, 1);
+                const req = indexedDB.open(IDB_NAME, 1);
                 req.onupgradeneeded = () => {
                     const db = req.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
-                        db.createObjectStore(IDB_STORE_NAME, { keyPath: 'id' });
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
                     }
                 };
                 req.onsuccess = () => resolve(req.result);
@@ -1170,57 +1143,187 @@
             });
         }
 
-        async function saveDatasetToCache(name, geojson) {
+        async function saveDatasetToCache(data) {
             try {
                 const db = await openCacheDB();
-                const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
-                tx.objectStore(IDB_STORE_NAME).put({ id: name, name, geojson, savedAt: Date.now() });
-                await refreshCacheStatus();
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).put(data, IDB_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
             } catch (e) {}
         }
 
-        async function loadCachedDatasets() {
+        async function loadDatasetFromCache() {
             try {
                 const db = await openCacheDB();
-                return await new Promise((resolve) => {
-                    const tx = db.transaction(IDB_STORE_NAME, 'readonly');
-                    const req = tx.objectStore(IDB_STORE_NAME).getAll();
-                    req.onsuccess = () => resolve(req.result || []);
-                    req.onerror = () => resolve([]);
+                return await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => reject(req.error);
                 });
             } catch (e) {
-                return [];
+                return null;
             }
         }
 
         async function clearOfflineCache() {
             try {
                 const db = await openCacheDB();
-                const tx = db.transaction(IDB_STORE_NAME, 'readwrite');
-                tx.objectStore(IDB_STORE_NAME).clear();
-                await refreshCacheStatus();
-                showToast('Offline cache cleared!', 'info');
-            } catch (e) {}
-        }
-
-        async function refreshCacheStatus() {
-            const el = document.getElementById('idb-cache-status');
-            if (!el) return;
-            const rows = await loadCachedDatasets();
-            if (!rows.length) {
-                el.textContent = 'Offline Cache: இல்லை';
-                el.className = 'text-slate-600 font-semibold truncate';
-            } else {
-                el.textContent = 'Offline Cache: ' + rows.length + ' கோப்பு(கள்)';
-                el.className = 'text-emerald-700 font-bold truncate';
+                await new Promise((resolve, reject) => {
+                    const tx = db.transaction(IDB_STORE, 'readwrite');
+                    tx.objectStore(IDB_STORE).delete(IDB_KEY);
+                    tx.oncomplete = resolve;
+                    tx.onerror = () => reject(tx.error);
+                });
+                masterGNIndex = [];
+                document.getElementById('district-filter-select').innerHTML = '<option value="ALL">All Districts</option>';
+                document.getElementById('gn-search-results').classList.add('hidden');
+                document.getElementById('gn-cache-status').textContent = 'Offline Cache நீக்கப்பட்டது';
+                showToast('Offline Cache cleared', 'info');
+            } catch (e) {
+                showToast('Could not clear cache', 'error');
             }
         }
 
-        // 3b. GN & PHMM Boundaries
+        // Master GN Index (On-Demand Search & + Add)
         const GN_TINT_PALETTE = [
             '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
             '#f97316', '#14b8a6', '#6366f1', '#06b6d4', '#84cc16'
         ];
+        let masterGNIndex = [];
+
+        function pickProp(props, keys, fallback = '') {
+            if (!props) return fallback;
+            for (const k of keys) {
+                if (props[k] !== undefined && props[k] !== null && String(props[k]).trim() !== '') {
+                    return String(props[k]).trim();
+                }
+            }
+            return fallback;
+        }
+
+        function indexMasterGNData(rawData, sourceLabel) {
+            let features = [];
+            if (rawData && rawData.type === 'Topology' && rawData.objects) {
+                const objKeys = Object.keys(rawData.objects);
+                objKeys.forEach(objKey => {
+                    const subFc = topojson.feature(rawData, rawData.objects[objKey]);
+                    if (subFc && Array.isArray(subFc.features)) {
+                        features.push(...subFc.features);
+                    }
+                });
+            } else if (rawData && rawData.type === 'FeatureCollection' && Array.isArray(rawData.features)) {
+                features = rawData.features;
+            } else if (rawData && rawData.type === 'Feature' && rawData.geometry) {
+                features = [rawData];
+            } else {
+                throw new Error('Unsupported JSON/TopoJSON format');
+            }
+
+            const districtSet = new Set();
+            masterGNIndex = features.filter(f => f && f.geometry).map((f, idx) => {
+                const p = f.properties || {};
+                const name = pickProp(p, ['adm4_name', 'ADM4_EN', 'GND_N', 'gn_name', 'NAME', 'name'], 'GN_' + (idx + 1));
+                const code = pickProp(p, ['adm4_pcode', 'ADM4_PCODE', 'GND_C', 'GND_NO', 'gn_code', 'CODE'], '');
+                const ds = pickProp(p, ['adm3_name', 'ADM3_EN', 'DSD_N', 'ds_name', 'DSD'], '');
+                const district = pickProp(p, ['adm2_name', 'ADM2_EN', 'DISTRICT_N', 'district', 'DIST'], 'Unknown');
+                if (district) districtSet.add(district);
+                return {
+                    id: (code || name) + '__' + idx,
+                    name,
+                    code,
+                    ds,
+                    district,
+                    searchStr: (name + ' ' + code + ' ' + ds + ' ' + district).toLowerCase(),
+                    feature: f
+                };
+            });
+
+            const distSelect = document.getElementById('district-filter-select');
+            const sortedDistricts = Array.from(districtSet).sort((a, b) => a.localeCompare(b));
+            distSelect.innerHTML = '<option value="ALL">All Districts (' + sortedDistricts.length + ')</option>' +
+                sortedDistricts.map(d => '<option value="' + d.replace(/"/g, '&quot;') + '">' + d + '</option>').join('');
+
+            const st = document.getElementById('gn-cache-status');
+            st.textContent = masterGNIndex.length.toLocaleString() + ' GN (' + sourceLabel + ')';
+            st.className = 'font-bold text-emerald-700 truncate';
+
+            runGNSearch();
+        }
+
+        async function autoLoadOutputJSON() {
+            const st = document.getElementById('gn-cache-status');
+            try {
+                const res = await fetch('./data/output.json', { cache: 'force-cache' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                await saveDatasetToCache(data);
+                indexMasterGNData(data, 'output.json');
+            } catch (err) {
+                const cached = await loadDatasetFromCache();
+                if (cached) {
+                    indexMasterGNData(cached, 'Offline Cache');
+                } else {
+                    st.textContent = 'Offline Cache: இல்லை (Upload JSON)';
+                    st.className = 'font-semibold text-slate-600 truncate';
+                }
+            }
+        }
+
+        function runGNSearch() {
+            const box = document.getElementById('gn-search-results');
+            const dist = document.getElementById('district-filter-select').value;
+            const q = document.getElementById('gn-search-input').value.trim().toLowerCase();
+
+            if (!masterGNIndex.length || (!q && dist === 'ALL')) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const matches = [];
+            for (let i = 0; i < masterGNIndex.length; i++) {
+                const item = masterGNIndex[i];
+                if (dist !== 'ALL' && item.district !== dist) continue;
+                if (q && !item.searchStr.includes(q)) continue;
+                matches.push(item);
+                if (matches.length >= 25) break;
+            }
+
+            box.classList.remove('hidden');
+            if (!matches.length) {
+                box.innerHTML = '<div class="p-2 text-[10px] text-slate-400 text-center">No matching GN divisions found.</div>';
+                return;
+            }
+
+            box.innerHTML = matches.map(m => {
+                const label = m.code ? (m.name + ' (' + m.code + ')') : m.name;
+                const safeId = m.id.replace(/'/g, "\\'");
+                return '<div class="px-2 py-1.5 flex items-center justify-between gap-2 hover:bg-blue-50/70">' +
+                    '<div class="min-w-0">' +
+                        '<div class="text-[10.5px] font-bold text-slate-900 truncate">' + label + '</div>' +
+                        '<div class="text-[9px] text-slate-500 truncate">' + (m.ds ? m.ds + ' • ' : '') + m.district + '</div>' +
+                    '</div>' +
+                    '<button type="button" onclick="addGNFromIndex(\'' + safeId + '\')" class="shrink-0 px-2 py-1 rounded bg-slate-900 hover:bg-blue-700 text-white text-[9.5px] font-bold">+ Add</button>' +
+                '</div>';
+            }).join('');
+        }
+
+        function addGNFromIndex(id) {
+            const m = masterGNIndex.find(x => x.id === id);
+            if (!m) return;
+            const display = m.code ? (m.name + ' (' + m.code + ')') : m.name;
+            const gj = {
+                type: 'FeatureCollection',
+                features: [{ ...m.feature, geometry: reprojectGeometry(m.feature.geometry) }]
+            };
+            addGNItem(display, gj);
+        }
+
+        // GN & PHMM Boundaries
         let gnItems = [];
         let maskLayer = null;
         let unifiedGNLayer = null;
@@ -1269,13 +1372,11 @@
             item.labelMarker = marker;
         }
 
-        function toggleMasterGNLabels(checked) {
+        function toggleMasterGNLabels() {
             gnItems.forEach(item => createOrUpdateGNLabelMarker(item));
         }
 
         function updateAllGNLabelStyles() {
-            const size = document.getElementById('gn-label-size-slider').value;
-            document.getElementById('gn-label-size-val').textContent = size + 'px';
             gnItems.forEach(item => createOrUpdateGNLabelMarker(item));
         }
 
@@ -1289,12 +1390,6 @@
             });
             renderGNList();
             showToast('GN labels reset to center!', 'info');
-        }
-
-        function updateGNTintOpacity() {
-            const val = document.getElementById('gn-tint-opacity-slider').value;
-            document.getElementById('gn-tint-opacity-val').textContent = val + '%';
-            restyleGNLayers();
         }
 
         function bringBoundariesToFront() {
@@ -1320,17 +1415,6 @@
             return g;
         }
         function normalizeGeoJSON(raw, fallbackName) {
-            if (raw && raw.type === 'Topology' && raw.objects) {
-                const objKeys = Object.keys(raw.objects);
-                const features = [];
-                objKeys.forEach(k => {
-                    const fc = topojson.feature(raw, raw.objects[k]);
-                    if (fc && Array.isArray(fc.features)) {
-                        fc.features.forEach(f => features.push({ ...f, geometry: reprojectGeometry(f.geometry) }));
-                    }
-                });
-                return { type: 'FeatureCollection', features };
-            }
             if (raw.type === 'FeatureCollection') {
                 return {
                     type: 'FeatureCollection',
@@ -1356,14 +1440,18 @@
             const files = Array.from(e.target.files || []);
             files.forEach(file => {
                 const reader = new FileReader();
-                reader.onload = ev => {
+                reader.onload = async ev => {
                     try {
                         const raw = JSON.parse(ev.target.result);
+                        if (raw && raw.type === 'Topology' && raw.objects) {
+                            await saveDatasetToCache(raw);
+                            indexMasterGNData(raw, file.name);
+                            showToast('TopoJSON indexed & cached offline!', 'success');
+                            return;
+                        }
                         const name = file.name.replace(/\.(geo)?json$/i, '');
                         const gj = normalizeGeoJSON(raw, name);
-                        if (gj) {
-                            addGNItem(name, gj, true);
-                        }
+                        if (gj) addGNItem(name, gj);
                     } catch (err) {
                         showToast('Invalid JSON: ' + file.name, 'error');
                     }
@@ -1406,7 +1494,7 @@
             return null;
         }
 
-        function addGNItem(name, geojson, persistCache = false) {
+        function addGNItem(name, geojson) {
             const gnW = getScaledWeight(parseFloat(document.getElementById('gn-weight-slider').value) || 3);
             const store = loadGNLabelStore();
             const saved = store[name] || {};
@@ -1431,7 +1519,6 @@
                 phmmOverlay: null
             };
             gnItems.push(item);
-            if (persistCache) saveDatasetToCache(name, geojson);
             createOrUpdateGNLabelMarker(item);
             restyleGNLayers();
             renderGNList();
@@ -1447,7 +1534,7 @@
             const useAsPHMM = document.getElementById('gn-as-phmm-toggle').checked;
             const useSingleStroke = document.getElementById('single-stroke-toggle').checked;
             const diffMode = document.getElementById('gn-diff-mode-select')?.value || 'tint';
-            const tintOpacity = (parseFloat(document.getElementById('gn-tint-opacity-slider')?.value) || 0) / 100;
+            const tintOpacity = diffMode === 'tint' ? 0.18 : 0;
 
             if (unifiedGNLayer) { map.removeLayer(unifiedGNLayer); unifiedGNLayer = null; }
             if (unifiedPHMMLayer) { map.removeLayer(unifiedPHMMLayer); unifiedPHMMLayer = null; }
@@ -1462,24 +1549,22 @@
             if (gnItems.length === 0) return;
 
             gnItems.forEach(item => {
-                const fillOp = diffMode === 'tint' ? tintOpacity : 0;
-                const fillCol = diffMode === 'tint' ? item.tintColor : '#ffffff';
                 item.layer.setStyle({
                     stroke: !useSingleStroke,
                     weight: useSingleStroke ? 0 : gnW,
                     color: '#000000',
-                    fillColor: fillCol,
-                    fillOpacity: fillOp
+                    fillColor: diffMode === 'tint' ? item.tintColor : '#ffffff',
+                    fillOpacity: tintOpacity
                 });
 
-                if (diffMode === 'ribbon' && tintOpacity > 0) {
+                if (diffMode === 'ribbon') {
                     const innerGJ = buildOffsetPHMMGeoJSON(item.geojson, Math.max(4, offsetM * 0.5));
                     item.tintOverlay = L.geoJSON(innerGJ, {
                         pane: 'gnTintPane',
                         style: {
                             color: item.tintColor,
                             weight: 8,
-                            opacity: Math.min(0.65, tintOpacity * 2.2),
+                            opacity: 0.4,
                             fillOpacity: 0,
                             interactive: false
                         }
@@ -1669,7 +1754,7 @@
             currentPHMMPoints = [];
         }
 
-        // 5. Pinning & Places Management
+        // Pinning & Places Management
         const MARKER_META = {
             PHI:  { color: '#1d4ed8', label: 'PHI Office' },
             PHM:  { color: '#15803d', label: 'PHMM Office' },
@@ -1783,7 +1868,7 @@
                     if (target) {
                         target.lat = pos.lat;
                         target.lng = pos.lng;
-                        localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers));
+                        try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
                     }
                 });
                 leafletMarkerMap[m.id] = lm;
@@ -1824,13 +1909,15 @@
         function addSavedMarker(code, customName, lat, lng, skipSave = false) {
             const id = Date.now() + Math.floor(Math.random() * 1000);
             savedMarkers.push({ id, code, name: customName, lat, lng });
-            if (!skipSave) localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers));
+            if (!skipSave) {
+                try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
+            }
             renderAllMarkersAndLegend();
         }
 
         function deleteSavedMarker(id) {
             savedMarkers = savedMarkers.filter(m => m.id !== id);
-            localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers));
+            try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
             renderAllMarkersAndLegend();
         }
 
@@ -1840,7 +1927,7 @@
             renderAllMarkersAndLegend();
         } catch (e) {}
 
-        // 6. A3 / A4 Paper Size, Narrow Margin Print & High-DPI True Aspect-Ratio PNG Export
+        // A3 / A4 Paper Size, Print & PNG Export
         let paperSize = 'A3';
         let paperOrient = 'landscape';
 
@@ -1956,9 +2043,13 @@
         }
 
         window.addEventListener('beforeprint', () => {
-            if (!isPrintLayoutActive) preparePrintLayout();
-            else centerMapForPaper(12);
+            if (!isPrintLayoutActive) {
+                preparePrintLayout();
+            } else {
+                centerMapForPaper(12);
+            }
         });
+
         window.addEventListener('afterprint', restorePrintLayout);
 
         async function exportPaperPNG() {
@@ -2037,8 +2128,8 @@
             }
         }
 
-        // Check IndexedDB cache status on startup (no auto-fetch of external lka_admin4.json)
-        refreshCacheStatus();
+        // Background auto-fetch ./data/output.json with IndexedDB offline fallback
+        autoLoadOutputJSON();
     </script>
 </body>
 </html>
