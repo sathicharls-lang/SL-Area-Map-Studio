@@ -23,8 +23,12 @@
     <!-- Leaflet.GridLayer.GoogleMutant (For Google Roads No Labels API) -->
     <script src="https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js"></script>
 
-    <!-- Turf.js (For Single-Stroke Shared Boundary Cleanup) -->
+    <!-- Turf.js v7 (For PHMM Inward Offset Buffer & Fallback Line Deduplication) -->
     <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
+
+    <!-- TopoJSON Server & Client v3 (For Exact Single-Stroke Shared Boundary Mesh) -->
+    <script src="https://unpkg.com/topojson-server@3"></script>
+    <script src="https://unpkg.com/topojson-client@3"></script>
 
     <!-- Proj4js for Sri Lanka SLD99 (EPSG:5235) -> WGS84 auto-conversion -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
@@ -144,17 +148,30 @@
                 size: var(--print-page-size, A3 landscape);
                 margin: 4mm;
             }
+            html, body {
+                width: 100% !important;
+                height: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+            }
             #sidebar, #sidebar-backdrop, #mobile-menu-btn, #zoom-widget, #print-frame, #toast-container {
                 display: none !important;
             }
             main {
-                padding-left: 0 !important;
-            }
-            #map {
                 position: fixed !important;
                 inset: 0 !important;
                 width: 100vw !important;
                 height: 100vh !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            #map {
+                position: absolute !important;
+                inset: 0 !important;
+                width: 100% !important;
+                height: 100% !important;
                 background: #ffffff !important;
             }
             .leaflet-tile-pane {
@@ -170,10 +187,25 @@
                 box-shadow: none !important;
             }
             #map-title-banner {
+                position: fixed !important;
+                top: 10px !important;
                 left: 50% !important;
+                transform: translateX(-50%) !important;
+                max-width: 70vw !important;
+                margin: 0 !important;
+            }
+            #north-arrow-fixed {
+                position: fixed !important;
+                top: 10px !important;
+                right: 12px !important;
             }
             #standard-legend-box {
+                position: fixed !important;
+                bottom: 12px !important;
                 left: 12px !important;
+                transform: none !important;
+                max-width: 240px !important;
+                overflow: visible !important;
             }
         }
     </style>
@@ -246,23 +278,31 @@
                     </button>
                 </div>
 
-                <!-- Optional Google Maps API Key (Saved securely in localStorage) -->
+                <!-- Optional Google Maps API Key (Collapsible Hide/Show, saved securely in localStorage) -->
                 <div class="pt-2 border-t border-slate-200 space-y-1.5">
-                    <label class="block text-[10px] font-bold text-slate-700 flex items-center gap-1">
-                        <i class="fa-solid fa-key text-amber-600"></i>
-                        <span>Google Maps API Key (Local Only)</span>
-                    </label>
-                    <div class="flex gap-1">
-                        <input id="gmaps-api-key-input" type="password" placeholder="Paste API Key..." class="flex-1 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600">
-                        <button onclick="applyGoogleMapsApiKey()" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Apply Key</button>
+                    <div class="flex items-center justify-between">
+                        <label class="text-[10px] font-bold text-slate-700 flex items-center gap-1">
+                            <i class="fa-solid fa-key text-amber-600"></i>
+                            <span>Google Maps API Key (Local Only)</span>
+                        </label>
+                        <button type="button" onclick="toggleGmapsKeySection()" id="btn-toggle-gmaps-key" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 bg-slate-200/80 hover:bg-slate-300/80 px-2 py-0.5 rounded-md flex items-center gap-1 transition">
+                            <i id="icon-toggle-gmaps-key" class="fa-regular fa-eye-slash"></i>
+                            <span id="text-toggle-gmaps-key">Hide</span>
+                        </button>
                     </div>
-                    <div class="flex items-center justify-between text-[9px]">
-                        <span id="gmaps-api-status" class="text-slate-500 font-medium">Key இல்லை — இலவச மேப் இயங்கும்.</span>
-                        <button onclick="clearGoogleMapsApiKey()" class="text-rose-600 hover:underline font-bold">Clear</button>
+                    <div id="gmaps-key-body" class="space-y-1.5">
+                        <div class="flex gap-1">
+                            <input id="gmaps-api-key-input" type="password" placeholder="Paste API Key..." class="flex-1 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600">
+                            <button onclick="applyGoogleMapsApiKey()" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Apply Key</button>
+                        </div>
+                        <div class="flex items-center justify-between text-[9px]">
+                            <span id="gmaps-api-status" class="text-slate-500 font-medium">Key இல்லை — இலவச மேப் இயங்கும்.</span>
+                            <button onclick="clearGoogleMapsApiKey()" class="text-rose-600 hover:underline font-bold">Clear</button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Map Opacity Slider (dim raster map to 10%-20% when viewing OSM Vector Roads) -->
+                <!-- Map Opacity Slider -->
                 <div class="pt-2 border-t border-slate-200 space-y-1.5">
                     <div>
                         <div class="flex justify-between text-[10px] font-bold text-slate-700">
@@ -330,7 +370,7 @@
 
                 <label class="flex items-center gap-2 text-[10px] font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer">
                     <input id="single-stroke-toggle" type="checkbox" checked onchange="restyleGNLayers()" class="accent-slate-900 w-3.5 h-3.5">
-                    <span>Single-Stroke (பொது எல்லை ஒற்றைக் கோடு)</span>
+                    <span>Single-Stroke (TopoJSON Mesh ஒற்றைக் கோடு)</span>
                 </label>
 
                 <div>
@@ -371,6 +411,14 @@
                         <span id="phmm-weight-val">2.5 px</span>
                     </div>
                     <input id="phmm-weight-slider" type="range" min="1" max="10" step="0.5" value="2.5" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-700">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
+                        <span>இடைவெளி (PHMM Offset Gap)</span>
+                        <span id="phmm-offset-val">10 m</span>
+                    </div>
+                    <input id="phmm-offset-slider" type="range" min="0" max="30" step="1" value="10" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
                 </div>
 
                 <div class="grid grid-cols-3 gap-1">
@@ -537,7 +585,7 @@
 
         // Base Tile Layers (NO CARTO API KEY REQUIRED)
         const tileLayers = {
-            white: null, // Pure white canvas (no raster tiles)
+            white: null,
             blank: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 16, crossOrigin: true, attribution: 'Tiles &copy; Esri'
             }),
@@ -553,7 +601,7 @@
             hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
                 maxZoom: 20, crossOrigin: true, attribution: 'Google Satellite'
             }),
-            gmapsapi: null // Created dynamically with Google Maps JS API
+            gmapsapi: null
         };
 
         let activeBaseLayer = tileLayers.blank.addTo(map);
@@ -570,6 +618,21 @@
                 st.className = 'text-emerald-700 font-bold';
             }
         })();
+
+        // Collapsible Hide / Show toggle for Google Maps API Key section
+        function toggleGmapsKeySection() {
+            const body = document.getElementById('gmaps-key-body');
+            const icon = document.getElementById('icon-toggle-gmaps-key');
+            const text = document.getElementById('text-toggle-gmaps-key');
+            const isHidden = body.classList.toggle('hidden');
+            if (isHidden) {
+                icon.className = 'fa-regular fa-eye';
+                text.textContent = 'Show';
+            } else {
+                icon.className = 'fa-regular fa-eye-slash';
+                text.textContent = 'Hide';
+            }
+        }
 
         function applyGoogleMapsApiKey() {
             const key = document.getElementById('gmaps-api-key-input').value.trim();
@@ -621,6 +684,8 @@
                 const key = localStorage.getItem(GMAPS_KEY_STORAGE) || document.getElementById('gmaps-api-key-input').value.trim();
                 const st = document.getElementById('gmaps-api-status');
                 if (!key) {
+                    const body = document.getElementById('gmaps-key-body');
+                    if (body.classList.contains('hidden')) toggleGmapsKeySection();
                     st.textContent = 'முதலில் API Key-ஐ உள்ளிட்டு Apply Key அழுத்தவும்.';
                     st.className = 'text-rose-600 font-bold';
                     showToast('Enter Google Maps API Key first', 'error');
@@ -658,11 +723,9 @@
                 activeBaseLayer = tileLayers[style].addTo(map);
             }
 
-            // Grayscale only for Blank & OSM B&W
             const gray = (style === 'blank' || style === 'black') ? '100%' : '0%';
             document.documentElement.style.setProperty('--road-grayscale', gray);
 
-            // Update button active states
             ['white', 'blank', 'blankcolor', 'black', 'google', 'hybrid', 'gmapsapi'].forEach(k => {
                 const btn = document.getElementById('btn-style-' + k);
                 if (!btn) return;
@@ -716,7 +779,6 @@
             });
 
             osmRoadsLayer = group.addTo(map);
-            // Keep GN boundaries & PHMM lines above vector roads
             if (unifiedGNLayer && map.hasLayer(unifiedGNLayer) && unifiedGNLayer.bringToFront) unifiedGNLayer.bringToFront();
             if (unifiedPHMMLayer && map.hasLayer(unifiedPHMMLayer) && unifiedPHMMLayer.bringToFront) unifiedPHMMLayer.bringToFront();
             gnItems.forEach(i => {
@@ -806,7 +868,7 @@
             setTimeout(() => el.remove(), 2600);
         }
 
-        // 4. GN & PHMM Boundaries (With Turf.js Single-Stroke Shared Boundary Cleanup)
+        // 4. GN & PHMM Boundaries (TopoJSON Mesh Single-Stroke + Turf.js Inward Offset)
         let gnItems = [];
         let maskLayer = null;
         let unifiedGNLayer = null;
@@ -868,16 +930,13 @@
 
         function addGNItem(name, geojson) {
             const gnW = parseFloat(document.getElementById('gn-weight-slider').value) || 3;
-            const phmmW = parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5;
 
             const layer = L.geoJSON(geojson, {
                 style: { color: '#000000', weight: gnW, fillOpacity: 0.02, fillColor: '#000000' }
             }).addTo(map);
             layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'gn-label-tooltip' });
 
-            const phmmOverlay = L.geoJSON(geojson, {
-                style: { color: '#15803d', weight: phmmW, dashArray: '10, 8', fillOpacity: 0 }
-            });
+            const phmmOverlay = L.layerGroup();
 
             gnItems.push({ id: Date.now() + Math.random(), name, geojson, layer, phmmOverlay });
             restyleGNLayers();
@@ -887,13 +946,99 @@
             showToast('Added: ' + name, 'success');
         }
 
-        function buildSingleStrokeCollection() {
+        function buildInsetPHMMGeoJSON(geojson, offsetMeters) {
+            if (!offsetMeters || offsetMeters <= 0 || typeof turf === 'undefined') {
+                return geojson;
+            }
+            const features = [];
+            const rawFeatures = geojson.type === 'FeatureCollection' ? geojson.features : [geojson];
+
+            rawFeatures.forEach(f => {
+                if (!f || !f.geometry) return;
+                try {
+                    const buffered = turf.buffer(f, -offsetMeters, { units: 'meters' });
+                    if (buffered && buffered.geometry && buffered.geometry.coordinates && buffered.geometry.coordinates.length > 0) {
+                        features.push(buffered);
+                    } else {
+                        features.push(f);
+                    }
+                } catch (err) {
+                    try {
+                        const line = turf.polygonToLine(f);
+                        const lineList = line.type === 'FeatureCollection' ? line.features : [line];
+                        lineList.forEach(lf => {
+                            if (lf && lf.geometry) {
+                                features.push(turf.lineOffset(lf, -offsetMeters, { units: 'meters' }));
+                            }
+                        });
+                    } catch (e2) {
+                        features.push(f);
+                    }
+                }
+            });
+
+            return turf.featureCollection(features.length > 0 ? features : rawFeatures);
+        }
+
+        function addPHMMLineWithHalo(targetGroup, geojson, phmmW) {
+            // Subtle white casing underneath so the emerald green dashed line stands out cleanly
+            L.geoJSON(geojson, {
+                style: {
+                    color: '#ffffff',
+                    weight: phmmW + 1.5,
+                    opacity: 0.9,
+                    fillOpacity: 0,
+                    lineCap: 'round',
+                    lineJoin: 'round',
+                    interactive: false
+                }
+            }).addTo(targetGroup);
+
+            L.geoJSON(geojson, {
+                style: {
+                    color: '#16a34a',
+                    weight: phmmW,
+                    dashArray: '8, 6',
+                    opacity: 1,
+                    fillOpacity: 0,
+                    lineCap: 'round',
+                    lineJoin: 'round',
+                    interactive: false
+                }
+            }).addTo(targetGroup);
+        }
+
+        // Exact Single-Stroke using TopoJSON Mesh (quantization snaps micro-gaps) with Turf.js fallback
+        function buildSingleStrokeGeometry() {
+            const allFeatures = [];
+            gnItems.forEach(item => {
+                if (item.geojson && Array.isArray(item.geojson.features)) {
+                    item.geojson.features.forEach(f => {
+                        if (f && f.geometry) allFeatures.push(f);
+                    });
+                }
+            });
+            const combinedFC = { type: 'FeatureCollection', features: allFeatures };
+
+            // Primary: TopoJSON topology + mesh (eliminates all shared double strokes accurately)
+            if (typeof topojson !== 'undefined' && typeof topojson.topology === 'function' && typeof topojson.mesh === 'function') {
+                try {
+                    const topology = topojson.topology({ boundaries: combinedFC }, 1e5);
+                    const mesh = topojson.mesh(topology, topology.objects.boundaries);
+                    if (mesh && mesh.coordinates && mesh.coordinates.length > 0) {
+                        return mesh;
+                    }
+                } catch (err) {
+                    console.warn('TopoJSON mesh fallback to Turf.js:', err);
+                }
+            }
+
+            // Fallback: Turf.js segment deduplication
             const seen = new Set();
             const uniqueLines = [];
-
             const addSegment = (p1, p2) => {
-                const k1 = `${p1[0].toFixed(6)},${p1[1].toFixed(6)}`;
-                const k2 = `${p2[0].toFixed(6)},${p2[1].toFixed(6)}`;
+                const k1 = `${p1[0].toFixed(5)},${p1[1].toFixed(5)}`;
+                const k2 = `${p2[0].toFixed(5)},${p2[1].toFixed(5)}`;
                 const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
                 if (!seen.has(key)) {
                     seen.add(key);
@@ -921,45 +1066,52 @@
         function restyleGNLayers() {
             const gnW = parseFloat(document.getElementById('gn-weight-slider').value) || 3;
             const phmmW = parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5;
+            const offsetM = parseFloat(document.getElementById('phmm-offset-slider').value) || 0;
             const useAsPHMM = document.getElementById('gn-as-phmm-toggle').checked;
-            const useSingleStroke = document.getElementById('single-stroke-toggle').checked && (typeof turf !== 'undefined');
+            const useSingleStroke = document.getElementById('single-stroke-toggle').checked;
 
             if (unifiedGNLayer) { map.removeLayer(unifiedGNLayer); unifiedGNLayer = null; }
             if (unifiedPHMMLayer) { map.removeLayer(unifiedPHMMLayer); unifiedPHMMLayer = null; }
 
             if (useSingleStroke && gnItems.length > 0) {
-                // Keep polygon layer stroke invisible (weight 0) so permanent tooltips & fill remain intact
                 gnItems.forEach(item => {
                     item.layer.setStyle({ stroke: false, weight: 0, fillOpacity: 0.02, fillColor: '#000000' });
+                    item.phmmOverlay.clearLayers();
                     if (map.hasLayer(item.phmmOverlay)) map.removeLayer(item.phmmOverlay);
                 });
 
+                // Render inset green dashed PHMM line first (clearly inside each GN polygon)
+                if (useAsPHMM) {
+                    unifiedPHMMLayer = L.layerGroup().addTo(map);
+                    gnItems.forEach(item => {
+                        const insetFC = buildInsetPHMMGeoJSON(item.geojson, offsetM);
+                        addPHMMLineWithHalo(unifiedPHMMLayer, insetFC, phmmW);
+                    });
+                }
+
+                // Render uniform single-stroke black GN boundary using TopoJSON Mesh
                 try {
-                    const uniqueFC = buildSingleStrokeCollection();
-                    unifiedGNLayer = L.geoJSON(uniqueFC, {
+                    const singleGeom = buildSingleStrokeGeometry();
+                    unifiedGNLayer = L.geoJSON(singleGeom, {
                         style: { color: '#000000', weight: gnW, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }
                     }).addTo(map);
-                    if (useAsPHMM) {
-                        unifiedPHMMLayer = L.geoJSON(uniqueFC, {
-                            style: { color: '#15803d', weight: phmmW, dashArray: '10, 8', opacity: 1, lineCap: 'round', interactive: false }
-                        }).addTo(map);
-                    }
                 } catch (e) {
-                    // Fallback to standard per-polygon rendering if turf encounters invalid geometry
                     gnItems.forEach(item => {
                         item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' });
-                        if (useAsPHMM) item.phmmOverlay.addTo(map);
                     });
                 }
             } else {
                 gnItems.forEach(item => {
-                    item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' });
-                    item.phmmOverlay.setStyle({ weight: phmmW, color: '#15803d', dashArray: '10, 8' });
+                    item.phmmOverlay.clearLayers();
                     if (useAsPHMM) {
+                        const insetFC = buildInsetPHMMGeoJSON(item.geojson, offsetM);
+                        addPHMMLineWithHalo(item.phmmOverlay, insetFC, phmmW);
                         if (!map.hasLayer(item.phmmOverlay)) item.phmmOverlay.addTo(map);
                     } else {
                         if (map.hasLayer(item.phmmOverlay)) map.removeLayer(item.phmmOverlay);
                     }
+                    item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' });
+                    if (item.layer.bringToFront) item.layer.bringToFront();
                 });
             }
         }
@@ -967,8 +1119,10 @@
         function updateBoundaryWeights() {
             const gnW = document.getElementById('gn-weight-slider').value;
             const phmmW = document.getElementById('phmm-weight-slider').value;
+            const offsetM = document.getElementById('phmm-offset-slider').value;
             document.getElementById('gn-weight-val').textContent = gnW + ' px';
             document.getElementById('phmm-weight-val').textContent = phmmW + ' px';
+            document.getElementById('phmm-offset-val').textContent = offsetM + ' m';
             restyleGNLayers();
             drawnPHMMLines.forEach(l => l.setStyle({ weight: parseFloat(phmmW) }));
         }
@@ -1004,10 +1158,10 @@
             updateInverseMask();
         }
 
-        function fitAllGN() {
+        function fitAllGN(paddingPx = 45) {
             if (gnItems.length === 0) return;
             const group = L.featureGroup(gnItems.map(i => i.layer));
-            map.fitBounds(group.getBounds(), { padding: [45, 45] });
+            map.fitBounds(group.getBounds(), { padding: [paddingPx, paddingPx] });
         }
 
         function updateInverseMask() {
@@ -1251,8 +1405,29 @@
 
         function printPaperMap() {
             document.documentElement.style.setProperty('--print-page-size', `${paperSize} ${paperOrient}`);
-            window.print();
+            map.invalidateSize({ animate: false });
+            if (gnItems.length > 0) {
+                fitAllGN(35);
+            }
+            setTimeout(() => {
+                map.invalidateSize({ animate: false });
+                window.print();
+            }, 250);
         }
+
+        window.addEventListener('beforeprint', () => {
+            map.invalidateSize({ animate: false });
+            if (gnItems.length > 0) {
+                fitAllGN(35);
+            }
+        });
+
+        window.addEventListener('afterprint', () => {
+            setTimeout(() => {
+                map.invalidateSize({ animate: false });
+                updatePrintFrame();
+            }, 150);
+        });
 
         async function exportPaperPNG() {
             showToast('Generating high-resolution PNG...');
