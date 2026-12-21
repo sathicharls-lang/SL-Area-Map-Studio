@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#0f172a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
-    <title>SL Area Map Studio | இலங்கை ஏரியா மேப்</title>
+    <title>SL Area Map Studio - PHI Official Edition</title>
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -14,7 +14,7 @@
     <!-- Google Fonts: Inter & Noto Sans Tamil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -26,7 +26,7 @@
     <!-- Proj4js for SLD99 (EPSG:5235) <-> WGS84 (EPSG:4326) -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
 
-    <!-- html2canvas for High-Res PNG Export -->
+    <!-- html2canvas for High-Res Exact-Crop PNG Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -38,7 +38,7 @@
             background-color: #f1f5f9;
         }
 
-        /* Custom subtle scrollbar */
+        /* Subtle Custom Scrollbar */
         .custom-scroll::-webkit-scrollbar { width: 5px; }
         .custom-scroll::-webkit-scrollbar-track { background: transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
@@ -49,6 +49,7 @@
             flex: 1;
             height: 100vh;
             width: 100%;
+            overflow: hidden;
         }
         #map {
             width: 100%;
@@ -56,19 +57,41 @@
             z-index: 1;
         }
 
-        /* Leaflet Tooltip Styling for GN Labels */
+        /* Official Black Map Mode: crisp monochrome architectural line-art */
+        .official-black-map .leaflet-tile-pane {
+            filter: grayscale(100%) contrast(140%) brightness(105%);
+        }
+
+        /* GN Division Label Tooltip */
         .area-label {
-            background: rgba(255, 255, 255, 0.94);
-            border: 1px solid #334155;
-            border-radius: 6px;
-            color: #0f172a;
-            font-weight: 700;
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid #000000;
+            border-radius: 5px;
+            color: #000000;
+            font-weight: 800;
             font-size: 11px;
             padding: 2px 7px;
             box-shadow: 0 2px 6px rgba(0,0,0,0.18);
             white-space: nowrap;
         }
         .area-label::before { display: none; }
+
+        /* Coded Standard PHI Place Marker */
+        .phi-marker-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 9999px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 9px;
+            letter-spacing: -0.02em;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            user-select: none;
+        }
 
         /* Toast Notifications */
         #toast-container {
@@ -91,7 +114,7 @@
             to { transform: translateY(0); opacity: 1; }
         }
 
-        /* Compact Collapsible Zoom Popover Animation */
+        /* Compact Collapsible Zoom Popover */
         #zoom-popover {
             transform-origin: bottom right;
             transition: opacity 0.18s ease, transform 0.18s ease;
@@ -102,12 +125,15 @@
             pointer-events: none;
         }
 
-        /* Clean Map mode (subtle de-saturation / high contrast roads) */
-        .clean-map-filter .leaflet-tile-pane {
-            filter: grayscale(35%) contrast(1.08) brightness(1.04);
+        /* Sidebar ALWAYS above Print Frame Overlay */
+        #sidebar {
+            z-index: 2000 !important;
+        }
+        #sidebar-backdrop {
+            z-index: 1990 !important;
         }
 
-        /* Live A3 / A4 Print Frame Preview Overlay */
+        /* Live A3 / A4 Print Frame Overlay (z-index 500) */
         #print-frame-overlay {
             position: fixed;
             inset: 0;
@@ -119,7 +145,7 @@
         }
         #print-frame-box {
             border: 2.5px dashed #1e293b;
-            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32);
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.30);
             position: relative;
             transition: width 0.25s ease, height 0.25s ease;
             border-radius: 4px;
@@ -140,17 +166,54 @@
             z-index: 501;
         }
 
-        /* Ensure Sidebar stays completely above the Print Frame overlay and label */
-        #sidebar {
-            z-index: 2000 !important;
+        /* Official Map Overlays (Title, North Arrow, Standard Legend) */
+        #map-title-banner {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            z-index: 450;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #000000;
+            padding: 5px 12px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            max-width: 60%;
         }
-        #sidebar-backdrop {
-            z-index: 1990 !important;
+
+        #north-arrow-widget {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 450;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #000000;
+            border-radius: 8px;
+            padding: 5px 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #map-legend-widget {
+            position: absolute;
+            bottom: 14px;
+            left: 12px;
+            z-index: 450;
+            background: rgba(255, 255, 255, 0.96);
+            border: 2px solid #000000;
+            border-radius: 8px;
+            padding: 8px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            max-width: 245px;
+            font-size: 10px;
+            color: #000000;
         }
 
         /* Print Media Styles */
         @media print {
-            #sidebar, #sidebar-toggle-btn, #zoom-widget, #toast-container, #print-frame-overlay, .leaflet-control-attribution {
+            #sidebar, #sidebar-backdrop, #sidebar-toggle-btn, #zoom-widget, #toast-container, #print-frame-overlay, .leaflet-control-attribution {
                 display: none !important;
             }
             body, #app-container, #map-wrapper, #map {
@@ -159,6 +222,11 @@
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: visible !important;
+            }
+            #map-title-banner, #north-arrow-widget, #map-legend-widget {
+                display: block !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
         }
     </style>
@@ -173,20 +241,20 @@
 <div id="app-container" class="flex h-screen w-screen overflow-hidden relative">
 
     <!-- Mobile Backdrop -->
-    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+    <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 hidden lg:hidden backdrop-blur-xs"></div>
 
-    <!-- Sidebar -->
-    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-[330px] max-w-[88vw] bg-white shadow-2xl lg:shadow-md border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out transform -translate-x-full lg:translate-x-0">
-        
+    <!-- Sidebar Control Panel (z-index: 2000) -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 w-[345px] max-w-[90vw] bg-white shadow-2xl lg:shadow-md border-r border-slate-200 flex flex-col transition-transform duration-300 ease-in-out transform -translate-x-full lg:translate-x-0">
+
         <!-- Header -->
-        <div class="bg-slate-900 text-white p-4 flex items-center justify-between shrink-0">
-            <div class="flex items-center gap-3">
+        <div class="bg-slate-900 text-white p-3.5 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-2.5">
                 <div class="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center shadow-inner">
                     <i class="fa-solid fa-map-location-dot text-lg"></i>
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight tracking-wide" data-i18n="appTitle">SL Area Map Studio</h1>
-                    <p class="text-[11px] text-slate-300" data-i18n="appSubtitle">இலங்கை ஏரியா மேப் உருவாக்கி</p>
+                    <p class="text-[10px] text-emerald-300 font-semibold" data-i18n="appSubtitle">PHI Official Edition (A3 / A4)</p>
                 </div>
             </div>
             <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
@@ -194,165 +262,216 @@
             </button>
         </div>
 
-        <!-- Language Switcher -->
-        <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
-            <span class="text-xs font-medium text-slate-500"><i class="fa-solid fa-language mr-1.5"></i><span data-i18n="langLabel">மொழி</span></span>
-            <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
-                <button id="btn-lang-ta" onclick="setLanguage('ta')" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">தமிழ்</button>
-                <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">EN</button>
+        <!-- Language Switcher + Editable Title -->
+        <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 space-y-2 shrink-0">
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-slate-500"><i class="fa-solid fa-language mr-1"></i><span data-i18n="langLabel">மொழி</span></span>
+                <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
+                    <button id="btn-lang-ta" onclick="setLanguage('ta')" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-sm">தமிழ்</button>
+                    <button id="btn-lang-en" onclick="setLanguage('en')" class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold text-slate-600 hover:text-slate-900">EN</button>
+                </div>
+            </div>
+            <div>
+                <input id="input-map-title" type="text" value="PHI Area Map - Atchuvely" oninput="updateMapTitle(this.value)" placeholder="Map Title..." class="w-full px-2.5 py-1.5 text-xs font-bold border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900 bg-white">
             </div>
         </div>
 
         <!-- Scrollable Controls -->
-        <div class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4">
+        <div class="flex-1 overflow-y-auto custom-scroll p-3.5 space-y-4">
 
-            <!-- 1. File Upload Section -->
+            <!-- 1. Official Black Map & Base Layers -->
             <section>
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-file-arrow-up text-emerald-600"></i>
-                    <span data-i18n="uploadHeading">1. நில அளவை JSON கோப்பு</span>
-                </h2>
-                
-                <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-emerald-500 bg-slate-50 hover:bg-emerald-50/40 rounded-xl p-3.5 text-center cursor-pointer transition-all group">
-                    <input type="file" id="file-input" accept=".json,.geojson" multiple class="hidden">
-                    <div class="w-9 h-9 mx-auto mb-1.5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <i class="fa-solid fa-cloud-arrow-up text-base"></i>
-                    </div>
-                    <p class="text-xs font-semibold text-slate-700" data-i18n="dropText">JSON / GeoJSON கோப்புகளைப் பதிவேற்றவும்</p>
-                    <p class="text-[10px] text-slate-400 mt-0.5" data-i18n="coordSupport">WGS84 (4326) & SLD99 (5235) தானியங்கி மாற்றம்</p>
-                </div>
-
-                <button onclick="loadSampleBoundary()" class="mt-2 w-full py-2 px-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                    <i class="fa-solid fa-flask"></i>
-                    <span data-i18n="loadSample">மாதிரி எல்லை (3 GN: அச்சுவேலி, ஆவரங்கால்)</span>
-                </button>
-
-                <!-- Uploaded Layers List -->
-                <div id="layers-list" class="mt-2.5 space-y-1.5"></div>
-
-                <!-- Merge & Download Combined GeoJSON -->
-                <button onclick="mergeAndDownloadGeoJSON()" class="mt-2 w-full py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
-                    <i class="fa-solid fa-object-group"></i>
-                    <span data-i18n="mergeGeojson">இணைத்து GeoJSON ஆகப் பதிவிறக்க</span>
-                </button>
-            </section>
-
-            <!-- 2. Map Base Layers -->
-            <section class="border-t border-slate-200 pt-3.5">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-layer-group text-blue-600"></i>
-                    <span data-i18n="mapLayerHeading">2. கூகுள் மேப் வகை</span>
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-layer-group text-slate-900"></i>
+                    <span data-i18n="mapLayerHeading">1. வரைபட வகை (Map Style)</span>
                 </h2>
                 <div class="grid grid-cols-2 gap-1.5">
-                    <button onclick="switchBaseLayer('roads')" data-layer="roads" class="base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-blue-600 text-white border-blue-600 shadow-sm">
-                        <i class="fa-solid fa-road"></i> <span data-i18n="layerRoads">தெருக்கள்</span>
+                    <button onclick="switchBaseLayer('black')" data-layer="black" class="base-layer-btn py-2 px-2 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1.5 bg-slate-900 text-white border-slate-900 shadow-sm">
+                        <i class="fa-solid fa-circle-half-stroke"></i> <span data-i18n="layerBlack">Official Black</span>
                     </button>
-                    <button onclick="switchBaseLayer('hybrid')" data-layer="hybrid" class="base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+                    <button onclick="switchBaseLayer('roads')" data-layer="roads" class="base-layer-btn py-2 px-2 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+                        <i class="fa-solid fa-road"></i> <span data-i18n="layerRoads">Google Roads</span>
+                    </button>
+                    <button onclick="switchBaseLayer('hybrid')" data-layer="hybrid" class="base-layer-btn py-2 px-2 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
                         <i class="fa-solid fa-globe"></i> <span data-i18n="layerHybrid">Hybrid</span>
                     </button>
-                    <button onclick="switchBaseLayer('satellite')" data-layer="satellite" class="base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
+                    <button onclick="switchBaseLayer('satellite')" data-layer="satellite" class="base-layer-btn py-2 px-2 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
                         <i class="fa-solid fa-satellite"></i> <span data-i18n="layerSatellite">Satellite</span>
                     </button>
-                    <button onclick="switchBaseLayer('clean')" data-layer="clean" class="base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50">
-                        <i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="layerClean">Clean Map</span>
-                    </button>
-                </div>
-
-                <!-- Inverse Mask Toggle -->
-                <div class="mt-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
-                    <label class="flex items-center justify-between cursor-pointer">
-                        <div>
-                            <div class="text-xs font-bold text-slate-800" data-i18n="maskOutside">வெளிப்புறத்தை மறை (Inverse Mask)</div>
-                            <div class="text-[10px] text-slate-500" data-i18n="maskDesc">உங்கள் GN எல்லைகள் மட்டும் தெளிவாக</div>
-                        </div>
-                        <input type="checkbox" id="toggle-mask" onchange="updateMaskLayer()" class="w-4 h-4 accent-slate-900 rounded">
-                    </label>
-                    <div class="flex items-center gap-2 pt-1 border-t border-slate-200">
-                        <span class="text-[10px] font-semibold text-slate-500" data-i18n="maskColorLabel">மறைப்பு வகை:</span>
-                        <div class="inline-flex rounded-md bg-slate-200 p-0.5 text-[10px] font-semibold flex-1">
-                            <button id="btn-mask-white" onclick="setMaskStyle('white')" class="flex-1 py-0.5 rounded bg-white text-slate-900 shadow-sm" data-i18n="maskWhite">வெள்ளை</button>
-                            <button id="btn-mask-dim" onclick="setMaskStyle('dim')" class="flex-1 py-0.5 rounded text-slate-600" data-i18n="maskDim">மங்கல்</button>
-                        </div>
-                    </div>
                 </div>
             </section>
 
-            <!-- 3. Boundary Styling -->
-            <section class="border-t border-slate-200 pt-3.5">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
-                    <i class="fa-solid fa-palette text-rose-600"></i>
-                    <span data-i18n="styleHeading">3. எல்லை வடிவமைப்பு</span>
+            <!-- 2. GN Division Boundaries (Solid Black Line) -->
+            <section class="border-t border-slate-200 pt-3">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-draw-polygon text-black"></i>
+                    <span data-i18n="uploadHeading">2. GN எல்லைக் கோடுகள் (Black Line)</span>
                 </h2>
-                <div class="space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-medium text-slate-700" data-i18n="borderColor">எல்லை நிறம்</span>
-                        <input type="color" id="style-color" value="#e11d48" oninput="updateAllStyles()" class="w-8 h-6 rounded border border-slate-300 cursor-pointer">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 font-medium" data-i18n="borderWidth">கோடு தடிமன்</span>
-                            <span id="val-weight" class="font-bold text-slate-800">3px</span>
-                        </div>
-                        <input type="range" id="style-weight" min="1" max="8" step="0.5" value="3" oninput="document.getElementById('val-weight').innerText=this.value+'px'; updateAllStyles()" class="w-full h-1.5 accent-rose-600 cursor-pointer">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[11px] mb-0.5">
-                            <span class="text-slate-600 font-medium" data-i18n="fillOpacity">உள்நிற அடர்த்தி</span>
-                            <span id="val-opacity" class="font-bold text-slate-800">12%</span>
-                        </div>
-                        <input type="range" id="style-opacity" min="0" max="0.6" step="0.02" value="0.12" oninput="document.getElementById('val-opacity').innerText=Math.round(this.value*100)+'%'; updateAllStyles()" class="w-full h-1.5 accent-rose-600 cursor-pointer">
-                    </div>
-                    <label class="flex items-center justify-between cursor-pointer pt-1">
-                        <span class="text-xs font-medium text-slate-700" data-i18n="showLabels">பிரிவுப் பெயர்களைக் காட்டுக</span>
-                        <input type="checkbox" id="toggle-labels" checked onchange="toggleAllLabels()" class="w-4 h-4 accent-rose-600 rounded">
+
+                <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="border-2 border-dashed border-slate-300 hover:border-slate-900 bg-slate-50 rounded-xl p-2.5 text-center cursor-pointer transition-all">
+                    <input type="file" id="file-input" accept=".json,.geojson" multiple class="hidden">
+                    <p class="text-xs font-semibold text-slate-700"><i class="fa-solid fa-cloud-arrow-up mr-1"></i><span data-i18n="dropText">JSON / GeoJSON பதிவேற்றவும்</span></p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">SLD99 (EPSG:5235) & WGS84 Auto-Convert</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-1.5 mt-2">
+                    <button onclick="loadSampleBoundary()" class="py-1.5 px-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-flask"></i><span data-i18n="loadSample">3-GN Sample</span>
+                    </button>
+                    <button onclick="mergeAndDownloadGeoJSON()" class="py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-object-group"></i><span data-i18n="mergeGeojson">Merge GeoJSON</span>
+                    </button>
+                </div>
+
+                <!-- Uploaded GN Layers List -->
+                <div id="layers-list" class="mt-2 space-y-1"></div>
+
+                <!-- Inverse Mask Control -->
+                <div class="mt-2.5 p-2 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold text-slate-700" data-i18n="maskLabel">வெளிப்புற மறைப்பு:</span>
+                    <select id="select-mask" onchange="updateMaskLayer()" class="text-[11px] font-semibold bg-white border border-slate-300 rounded px-2 py-1 focus:outline-none">
+                        <option value="off">Off</option>
+                        <option value="white" selected>White Mask</option>
+                        <option value="dim">Dim Mask</option>
+                    </select>
+                </div>
+
+                <!-- Toggle Labels & Legend -->
+                <div class="mt-2 flex items-center justify-between text-[11px] font-medium text-slate-700 px-1">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="toggle-labels" checked onchange="toggleAllLabels()" class="accent-slate-900">
+                        <span data-i18n="showLabels">GN பெயர்கள்</span>
                     </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="toggle-legend" checked onchange="toggleLegend()" class="accent-slate-900">
+                        <span data-i18n="showLegend">Legend காட்டு</span>
+                    </label>
+                </div>
+            </section>
+
+            <!-- 3. PHMM Area Demarcation (Green Interrupted Line) -->
+            <section class="border-t border-slate-200 pt-3">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-green-700 mb-2 flex items-center gap-1.5">
+                    <span class="inline-block w-4 border-t-[3px] border-dashed border-green-700"></span>
+                    <span data-i18n="phmmHeading">3. PHMM எல்லை (பச்சைக் கோடு)</span>
+                </h2>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="btn-draw-phmm" onclick="toggleDrawPHMM()" class="py-1.5 px-2 bg-green-50 hover:bg-green-100 text-green-800 border border-green-300 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-pen-nib"></i><span data-i18n="drawPhmm">கோடு வரைக</span>
+                    </button>
+                    <button onclick="document.getElementById('phmm-file-input').click()" class="py-1.5 px-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-upload"></i><span data-i18n="uploadPhmm">GeoJSON</span>
+                    </button>
+                    <input type="file" id="phmm-file-input" accept=".json,.geojson" class="hidden">
+                </div>
+                <div id="phmm-draw-controls" class="hidden mt-1.5 flex items-center gap-1">
+                    <button onclick="undoPHMMPoint()" class="flex-1 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded text-[10px] font-bold"><i class="fa-solid fa-rotate-left mr-1"></i>Undo</button>
+                    <button onclick="finishPHMMLine()" class="flex-1 py-1 bg-green-700 hover:bg-green-800 text-white rounded text-[10px] font-bold"><i class="fa-solid fa-check mr-1"></i>Finish</button>
+                    <button onclick="clearAllPHMMLines()" class="flex-1 py-1 bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded text-[10px] font-bold"><i class="fa-solid fa-trash mr-1"></i>Clear</button>
+                </div>
+            </section>
+
+            <!-- 4. Standard Coded Markers Palette -->
+            <section class="border-t border-slate-200 pt-3">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-location-dot text-rose-600"></i>
+                        <span data-i18n="markersHeading">4. முக்கிய இடங்கள் / Key Places</span>
+                    </h2>
+                    <button onclick="clearAllMarkers()" class="text-[10px] text-red-600 hover:underline font-semibold" data-i18n="clearAll">Clear All</button>
+                </div>
+
+                <!-- Step 1: Select Standard Legend Category -->
+                <p class="text-[10px] text-slate-500 mb-1.5" data-i18n="markerHint">1. வகையைத் தேர்ந்தெடுத்து மேப்பில் கிளிக் செய்யவும்:</p>
+                <div id="marker-palette" class="grid grid-cols-3 gap-1.5"></div>
+
+                <!-- Step 2: Optional Custom Place Name -->
+                <input id="marker-custom-label" type="text" placeholder="இடத்தின் பெயர் (எ.கா: Atchuvely Hospital, PHI Office)" class="mt-2 w-full px-2.5 py-1.5 text-[11px] font-medium border border-slate-300 rounded-lg focus:outline-none focus:border-slate-900 bg-white">
+
+                <!-- Method 1: Live GPS Location Pinning -->
+                <button id="btn-gps-pin" onclick="pinCurrentGPSLocation()" class="mt-2 w-full py-2 px-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors">
+                    <i class="fa-solid fa-crosshairs"></i>
+                    <span data-i18n="pinGpsBtn">எனது தற்போதைய GPS இடத்தை Pin செய்</span>
+                </button>
+
+                <!-- Method 2: Manual Lat / Lng Coordinate Input -->
+                <div class="mt-2 p-2 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+                    <div class="text-[10px] font-bold text-slate-600 flex items-center gap-1">
+                        <i class="fa-solid fa-map-pin text-slate-700"></i>
+                        <span data-i18n="manualCoordTitle">அல்லது Latitude, Longitude உள்ளிடவும்</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <input id="input-pin-lat" type="text" inputmode="decimal" placeholder="Lat (எ.கா: 9.7445)" onpaste="handleLatLngPaste(event)" class="w-full px-2 py-1 text-[11px] border border-slate-300 rounded bg-white focus:outline-none focus:border-slate-900">
+                        <input id="input-pin-lng" type="text" inputmode="decimal" placeholder="Lng (எ.கா: 80.0682)" class="w-full px-2 py-1 text-[11px] border border-slate-300 rounded bg-white focus:outline-none focus:border-slate-900">
+                    </div>
+                    <button onclick="addManualLatLngPin()" class="w-full py-1.5 bg-slate-900 hover:bg-black text-white rounded-md text-[11px] font-bold flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span data-i18n="addPinBtn">Add Pin (மேப்பில் சேர்)</span>
+                    </button>
+                </div>
+
+                <!-- Saved Places List + JSON Backup -->
+                <div class="mt-2.5">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                            <span data-i18n="savedPlacesHeading">சேமிக்கப்பட்ட இடங்கள்</span>
+                            <span id="saved-places-count" class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-800 text-[9px]">0</span>
+                        </span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="exportPinsJSON()" title="Export Pins JSON" class="px-1.5 py-0.5 rounded bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[9px] font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-download"></i><span>JSON</span>
+                            </button>
+                            <button onclick="document.getElementById('pins-file-input').click()" title="Import Pins JSON" class="px-1.5 py-0.5 rounded bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[9px] font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-upload"></i><span>Import</span>
+                            </button>
+                            <input type="file" id="pins-file-input" accept=".json" class="hidden">
+                        </div>
+                    </div>
+                    <div id="saved-places-list" class="space-y-1 max-h-40 overflow-y-auto custom-scroll pr-0.5"></div>
                 </div>
             </section>
 
         </div>
 
-        <!-- Export / Print Footer (A3 & A4 Panel) -->
-        <div class="p-3.5 bg-slate-50 border-t border-slate-200 space-y-2 shrink-0">
+        <!-- Export / Print Footer (A3 & A4) -->
+        <div class="p-3 bg-slate-50 border-t border-slate-200 space-y-2 shrink-0">
             <div class="flex items-center justify-between">
-                <h2 class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <h2 class="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                     <i class="fa-solid fa-print text-emerald-600"></i>
-                    <span data-i18n="paperPanelTitle">A3 / A4 பிரிண்ட் & பதிவிறக்கம்</span>
+                    <span>A3 / A4 Export</span>
                 </h2>
-                <label class="flex items-center gap-1.5 text-[11px] font-semibold text-rose-600 cursor-pointer">
-                    <input type="checkbox" id="toggle-print-frame" onchange="updatePrintFrame()" class="accent-rose-600 rounded">
+                <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                    <input type="checkbox" id="toggle-print-frame" onchange="updatePrintFrame()" class="accent-slate-900 rounded">
                     <span data-i18n="previewFrame">ஃபிரேம்</span>
                 </label>
             </div>
 
-            <!-- Paper Size & Orientation Selectors -->
             <div class="grid grid-cols-2 gap-1.5">
                 <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
-                    <button id="btn-size-a4" onclick="setPaperSize('A4')" class="flex-1 py-1 rounded-md text-xs font-bold transition-all bg-white text-slate-900 shadow-sm">A4</button>
-                    <button id="btn-size-a3" onclick="setPaperSize('A3')" class="flex-1 py-1 rounded-md text-xs font-bold transition-all text-slate-600 hover:text-slate-900">A3</button>
+                    <button id="btn-size-a4" onclick="setPaperSize('A4')" class="flex-1 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm">A4</button>
+                    <button id="btn-size-a3" onclick="setPaperSize('A3')" class="flex-1 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900">A3</button>
                 </div>
                 <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
-                    <button id="btn-orient-portrait" onclick="setOrientation('portrait')" class="flex-1 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900" data-i18n="portrait">செங்குத்து</button>
-                    <button id="btn-orient-landscape" onclick="setOrientation('landscape')" class="flex-1 py-1 rounded-md text-[11px] font-semibold transition-all bg-white text-slate-900 shadow-sm" data-i18n="landscape">கிடைமட்டம்</button>
+                    <button id="btn-orient-portrait" onclick="setOrientation('portrait')" class="flex-1 py-1 rounded-md text-[10px] font-semibold text-slate-600" data-i18n="portrait">Portrait</button>
+                    <button id="btn-orient-landscape" onclick="setOrientation('landscape')" class="flex-1 py-1 rounded-md text-[10px] font-semibold bg-white text-slate-900 shadow-sm" data-i18n="landscape">Landscape</button>
                 </div>
             </div>
 
-            <!-- Direct A4 & A3 PNG Export Buttons -->
             <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="exportPaperPNG('A4')" id="btn-export-a4" class="py-2 px-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white rounded-lg text-[11px] font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-download"></i><span>A4 PNG</span>
+                <button onclick="exportPaperPNG('A4')" id="btn-export-a4" class="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-download"></i>A4 PNG
                 </button>
-                <button onclick="exportPaperPNG('A3')" id="btn-export-a3" class="py-2 px-2 bg-teal-600 hover:bg-teal-700 active:scale-[0.99] text-white rounded-lg text-[11px] font-bold shadow-sm flex items-center justify-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-download"></i><span>A3 PNG</span>
+                <button onclick="exportPaperPNG('A3')" id="btn-export-a3" class="py-1.5 px-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-download"></i>A3 PNG
                 </button>
             </div>
 
-            <!-- Direct A4 & A3 Print / Save PDF Buttons -->
             <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="printPaper('A4')" class="py-2 px-2 bg-slate-800 hover:bg-slate-900 active:scale-[0.99] text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-file-pdf"></i><span>A4 Print/PDF</span>
+                <button onclick="printPaper('A4')" class="py-1.5 px-2 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-file-pdf"></i>A4 Print/PDF
                 </button>
-                <button onclick="printPaper('A3')" class="py-2 px-2 bg-slate-700 hover:bg-slate-800 active:scale-[0.99] text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all">
-                    <i class="fa-solid fa-file-pdf"></i><span>A3 Print/PDF</span>
+                <button onclick="printPaper('A3')" class="py-1.5 px-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-file-pdf"></i>A3 Print/PDF
                 </button>
             </div>
         </div>
@@ -361,42 +480,67 @@
     <!-- Main Map Area -->
     <main id="map-wrapper">
         
-        <!-- Mobile Sidebar Toggle Button -->
-        <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="lg:hidden fixed top-3 left-3 z-[500] bg-slate-900 text-white w-10 h-10 rounded-xl shadow-lg flex items-center justify-center active:scale-95 transition-transform">
+        <!-- Mobile Sidebar Toggle -->
+        <button id="sidebar-toggle-btn" onclick="toggleSidebar()" class="lg:hidden fixed top-3 left-3 z-[600] bg-slate-900 text-white w-10 h-10 rounded-xl shadow-lg flex items-center justify-center">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
 
-        <!-- ULTRA-COMPACT COLLAPSIBLE ZOOM WIDGET (Bottom-Right Corner) -->
-        <div id="zoom-widget" class="fixed bottom-4 right-4 z-[500] flex flex-col items-end gap-2">
-            
-            <!-- Expandable Compact Popover -->
-            <div id="zoom-popover" class="hidden-popover bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl p-2 flex items-center gap-1.5">
-                <button onclick="map.zoomOut()" title="Zoom Out" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 flex items-center justify-center active:scale-95 transition-colors">
-                    <i class="fa-solid fa-minus text-xs"></i>
-                </button>
+        <!-- Mandatory Editable Map Title Banner (Top-Left inside map) -->
+        <div id="map-title-banner">
+            <div id="display-map-title" class="text-xs sm:text-sm font-extrabold text-black leading-tight">PHI Area Map - Atchuvely</div>
+            <div class="text-[9px] font-semibold text-slate-600">Administration & Statistics — (a) Area Map</div>
+        </div>
 
-                <input id="zoom-slider" type="range" min="1" max="21" step="0.25" value="13" oninput="onZoomSliderChange(this.value)" class="w-28 sm:w-32 h-1.5 accent-blue-600 cursor-pointer">
+        <!-- Mandatory North Arrow SVG (Top-Right inside map) -->
+        <div id="north-arrow-widget" aria-label="North Direction">
+            <span class="text-xs font-black text-black leading-none mb-0.5">N</span>
+            <svg width="26" height="34" viewBox="0 0 26 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M13 2L22 30L13 24L4 30L13 2Z" fill="#000000" stroke="#000000" stroke-width="1.5"/>
+                <path d="M13 2L22 30L13 24V2Z" fill="#FFFFFF" stroke="#000000" stroke-width="1.2"/>
+            </svg>
+        </div>
 
-                <button onclick="map.zoomIn()" title="Zoom In" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 flex items-center justify-center active:scale-95 transition-colors">
-                    <i class="fa-solid fa-plus text-xs"></i>
-                </button>
+        <!-- Mandatory Standard Legend (Bottom-Left inside map) -->
+        <div id="map-legend-widget">
+            <div class="font-extrabold text-[11px] uppercase tracking-wider border-b border-black pb-1 mb-1.5 flex items-center justify-between">
+                <span>Standard Legend</span>
+                <span class="text-[9px] font-semibold text-slate-600">PHI Official</span>
+            </div>
+            <div class="space-y-1 mb-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-5 border-t-[3px] border-black"></span>
+                    <span class="font-semibold">GN Division Boundary</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-5 border-t-[3px] border-dashed border-green-700"></span>
+                    <span class="font-semibold">PHMM Area Boundary</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-5 border-t-[2px] border-slate-600"></span>
+                    <span>Highways & Sub-roads</span>
+                </div>
+            </div>
+            <div id="legend-codes-grid" class="grid grid-cols-3 gap-x-1.5 gap-y-1 pt-1 border-t border-slate-300 text-[9px] font-bold"></div>
+        </div>
 
+        <!-- Compact Collapsible Zoom Pill (Bottom-Right) -->
+        <div id="zoom-widget" class="fixed bottom-4 right-4 z-[600] flex flex-col items-end gap-2">
+            <div id="zoom-popover" class="hidden-popover bg-white/95 backdrop-blur-md border border-slate-300 rounded-2xl shadow-xl p-2 flex items-center gap-1.5">
+                <button onclick="map.zoomOut()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 flex items-center justify-center"><i class="fa-solid fa-minus text-xs"></i></button>
+                <input id="zoom-slider" type="range" min="1" max="21" step="0.25" value="13" oninput="onZoomSliderChange(this.value)" class="w-24 sm:w-28 h-1.5 accent-slate-900 cursor-pointer">
+                <button onclick="map.zoomIn()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-800 flex items-center justify-center"><i class="fa-solid fa-plus text-xs"></i></button>
                 <div class="w-px h-5 bg-slate-200 mx-0.5"></div>
-
-                <button onclick="fitAllBoundaries()" title="Fit Bounds" class="px-2.5 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 text-[11px] font-bold flex items-center gap-1 active:scale-95 transition-colors">
-                    <i class="fa-solid fa-expand text-[10px]"></i>
-                    <span>Fit</span>
+                <button onclick="fitAllBoundaries()" class="px-2.5 h-8 rounded-xl bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 text-[11px] font-bold flex items-center gap-1">
+                    <i class="fa-solid fa-expand text-[10px]"></i><span>Fit</span>
                 </button>
             </div>
-
-            <!-- Tiny Unobtrusive Pill Badge -->
-            <button id="zoom-pill-btn" onclick="toggleZoomPopover(event)" class="bg-slate-900/90 hover:bg-slate-900 backdrop-blur-md text-white px-3 py-1.5 rounded-full shadow-lg border border-white/15 flex items-center gap-1.5 text-xs font-bold active:scale-95 transition-all">
+            <button id="zoom-pill-btn" onclick="toggleZoomPopover(event)" class="bg-slate-900/95 text-white px-3 py-1.5 rounded-full shadow-lg border border-white/15 flex items-center gap-1.5 text-xs font-bold">
                 <i class="fa-solid fa-magnifying-glass text-[10px] text-emerald-400"></i>
                 <span id="zoom-level-badge">13x</span>
             </button>
         </div>
 
-        <!-- Live A3 / A4 Print Frame Preview Overlay -->
+        <!-- Live A3 / A4 Print Frame Overlay (z-index: 500) -->
         <div id="print-frame-overlay" class="hidden">
             <div id="print-frame-box">
                 <span id="print-frame-badge">A4 Landscape (297 × 210 mm)</span>
@@ -404,9 +548,8 @@
         </div>
 
         <!-- Leaflet Map -->
-        <div id="map"></div>
+        <div id="map" class="official-black-map"></div>
     </main>
-
 </div>
 
 <!-- Toast Container -->
@@ -414,441 +557,786 @@
 
 <script>
     // ==========================================
-    // 1. TRANSLATIONS (தமிழ் & English)
+    // 1. TRANSLATIONS & CONSTANTS
     // ==========================================
     const i18n = {
         ta: {
             appTitle: "SL Area Map Studio",
-            appSubtitle: "இலங்கை ஏரியா மேப் உருவாக்கி",
+            appSubtitle: "PHI Official Edition (A3 / A4)",
             langLabel: "மொழி",
-            uploadHeading: "1. நில அளவை JSON கோப்பு",
-            dropText: "JSON / GeoJSON கோப்புகளைப் பதிவேற்றவும்",
-            coordSupport: "WGS84 (4326) & SLD99 (5235) தானியங்கி மாற்றம்",
-            loadSample: "மாதிரி எல்லை (3 GN: அச்சுவேலி, ஆவரங்கால்)",
-            mergeGeojson: "இணைத்து GeoJSON ஆகப் பதிவிறக்க",
-            mapLayerHeading: "2. கூகுள் மேப் வகை",
-            layerRoads: "தெருக்கள்",
+            mapLayerHeading: "1. வரைபட வகை (Map Style)",
+            layerBlack: "Official Black",
+            layerRoads: "Google Roads",
             layerHybrid: "Hybrid",
             layerSatellite: "Satellite",
-            layerClean: "Clean Map",
-            maskOutside: "வெளிப்புறத்தை மறை (Inverse Mask)",
-            maskDesc: "உங்கள் GN எல்லைகள் மட்டும் தெளிவாக",
-            maskColorLabel: "மறைப்பு வகை:",
-            maskWhite: "வெள்ளை",
-            maskDim: "மங்கல்",
-            styleHeading: "3. எல்லை வடிவமைப்பு",
-            borderColor: "எல்லை நிறம்",
-            borderWidth: "கோடு தடிமன்",
-            fillOpacity: "உள்நிற அடர்த்தி",
-            showLabels: "பிரிவுப் பெயர்களைக் காட்டுக",
-            paperPanelTitle: "A3 / A4 பிரிண்ட் & பதிவிறக்கம்",
+            uploadHeading: "2. GN எல்லைக் கோடுகள் (Black Line)",
+            dropText: "JSON / GeoJSON பதிவேற்றவும்",
+            loadSample: "3-GN Sample",
+            mergeGeojson: "Merge GeoJSON",
+            maskLabel: "வெளிப்புற மறைப்பு:",
+            showLabels: "GN பெயர்கள்",
+            showLegend: "Legend காட்டு",
+            phmmHeading: "3. PHMM எல்லை (பச்சைக் கோடு)",
+            drawPhmm: "கோடு வரைக",
+            uploadPhmm: "GeoJSON",
+            markersHeading: "4. முக்கிய இடங்கள் / Key Places",
+            clearAll: "Clear All",
+            markerHint: "1. வகையைத் தேர்ந்தெடுத்து மேப்பில் கிளிக் செய்யவும்:",
+            pinGpsBtn: "எனது தற்போதைய GPS இடத்தை Pin செய்",
+            manualCoordTitle: "அல்லது Latitude, Longitude உள்ளிடவும்",
+            addPinBtn: "Add Pin (மேப்பில் சேர்)",
+            savedPlacesHeading: "சேமிக்கப்பட்ட இடங்கள்",
+            selectCategoryMsg: "முதலில் ஒரு Standard Legend வகையைத் தேர்ந்தெடுக்கவும் (எ.கா: PHI, H).",
+            gpsLoadingMsg: "தற்போதைய GPS இடம் பெறப்படுகிறது...",
+            gpsSuccessMsg: "உங்கள் GPS இடம் மேப்பில் சேர்க்கப்பட்டது!",
+            gpsErrorMsg: "GPS இடத்தைப் பெற முடியவில்லை. Location அனுமதியைச் சரிபார்க்கவும்.",
+            invalidCoordMsg: "சரியான Latitude மற்றும் Longitude எண்களை உள்ளிடவும்.",
+            pinAddedMsg: "புதிய இடம் மேப்பில் சேர்க்கப்பட்டது!",
+            pinsExportedMsg: "சேமிக்கப்பட்ட இடங்கள் JSON ஆகப் பதிவிறக்கப்பட்டன!",
+            pinsImportedMsg: "இடங்கள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன!",
             previewFrame: "ஃபிரேம்",
             portrait: "செங்குத்து",
             landscape: "கிடைமட்டம்",
             loadedMsg: "எல்லைக் கோப்பு வெற்றிகரமாக ஏற்றப்பட்டது!",
-            errorMsg: "கோப்பைப் படிப்பதில் பிழை. சரியான JSON/GeoJSON கோப்பைப் பதிவேற்றவும்.",
+            errorMsg: "தவறான JSON/GeoJSON கோப்பு.",
             sampleLoaded: "3 மாதிரி GN எல்லைகள் ஏற்றப்பட்டன!",
-            mergedMsg: "அனைத்து எல்லைகளும் ஒரே GeoJSON கோப்பாகப் பதிவிறக்கம் செய்யப்பட்டன!",
-            noBoundsMsg: "முதலில் ஒரு எல்லைக் கோப்பைப் பதிவேற்றவும்.",
+            mergedMsg: "அனைத்து GN எல்லைகளும் ஒரே GeoJSON ஆகப் பதிவிறக்கப்பட்டன!",
+            noBoundsMsg: "முதலில் GN எல்லைக் கோப்பைப் பதிவேற்றவும்.",
             exportingMsg: "உயர் தர PNG உருவாக்கப்படுகிறது...",
             exportedMsg: "PNG படம் பதிவிறக்கம் செய்யப்பட்டது!",
-            corsFallbackMsg: "கூகுள் மேப் பாதுகாப்புக் காரணமாக PNG தடுக்கப்பட்டால், A4/A3 Print/PDF பொத்தானைப் பயன்படுத்தவும்."
+            corsFallbackMsg: "கூகுள் டைல் CORS தடையால் A4/A3 Print/PDF பொத்தானைப் பயன்படுத்தவும்."
         },
         en: {
             appTitle: "SL Area Map Studio",
-            appSubtitle: "Survey Dept. Boundary Overlay",
+            appSubtitle: "PHI Official Edition (A3 / A4)",
             langLabel: "Language",
-            uploadHeading: "1. Survey Dept JSON File",
-            dropText: "Upload .json / .geojson files here",
-            coordSupport: "Auto-converts WGS84 (4326) & SLD99 (5235)",
-            loadSample: "Load Sample (3 GN: Atchuvely & Avarangal)",
-            mergeGeojson: "Merge & Download Combined GeoJSON",
-            mapLayerHeading: "2. Map Base Layer",
-            layerRoads: "Streets",
+            mapLayerHeading: "1. Map Style",
+            layerBlack: "Official Black",
+            layerRoads: "Google Roads",
             layerHybrid: "Hybrid",
             layerSatellite: "Satellite",
-            layerClean: "Clean Map",
-            maskOutside: "Inverse Mask Outside Area",
-            maskDesc: "Hide outside region for printing/banners",
-            maskColorLabel: "Mask Style:",
-            maskWhite: "White",
-            maskDim: "Dim",
-            styleHeading: "3. Boundary Styling",
-            borderColor: "Border Color",
-            borderWidth: "Line Thickness",
-            fillOpacity: "Fill Opacity",
-            showLabels: "Show GN Labels",
-            paperPanelTitle: "A3 / A4 Print & Export",
+            uploadHeading: "2. GN Boundaries (Black Line)",
+            dropText: "Upload JSON / GeoJSON",
+            loadSample: "3-GN Sample",
+            mergeGeojson: "Merge GeoJSON",
+            maskLabel: "Outside Mask:",
+            showLabels: "GN Labels",
+            showLegend: "Show Legend",
+            phmmHeading: "3. PHMM Boundary (Green Dashed)",
+            drawPhmm: "Draw Line",
+            uploadPhmm: "GeoJSON",
+            markersHeading: "4. Key Places / Standard Pins",
+            clearAll: "Clear All",
+            markerHint: "1. Select category & click map to place:",
+            pinGpsBtn: "Pin My Current GPS Location",
+            manualCoordTitle: "Or enter Latitude, Longitude",
+            addPinBtn: "Add Pin to Map",
+            savedPlacesHeading: "Saved Places",
+            selectCategoryMsg: "Please select a Standard Legend category first (e.g. PHI, H).",
+            gpsLoadingMsg: "Fetching live GPS location...",
+            gpsSuccessMsg: "Your GPS location has been pinned!",
+            gpsErrorMsg: "Could not get GPS location. Check Location permissions.",
+            invalidCoordMsg: "Please enter valid Latitude and Longitude numbers.",
+            pinAddedMsg: "Place pinned to map!",
+            pinsExportedMsg: "Saved pins exported as JSON!",
+            pinsImportedMsg: "Saved pins imported successfully!",
             previewFrame: "Frame",
             portrait: "Portrait",
             landscape: "Landscape",
             loadedMsg: "Boundary file loaded successfully!",
-            errorMsg: "Error parsing file. Ensure it is valid JSON/GeoJSON.",
+            errorMsg: "Invalid JSON/GeoJSON file.",
             sampleLoaded: "3 Sample GN boundaries loaded!",
-            mergedMsg: "Combined GeoJSON downloaded successfully!",
-            noBoundsMsg: "Please upload a boundary file first.",
-            exportingMsg: "Generating high-resolution PNG...",
-            exportedMsg: "PNG image downloaded!",
-            corsFallbackMsg: "If Google tiles block PNG export (CORS), please use the A4/A3 Print/PDF button."
+            mergedMsg: "Combined GeoJSON downloaded!",
+            noBoundsMsg: "Please upload a GN boundary first.",
+            exportingMsg: "Generating exact-crop PNG...",
+            exportedMsg: "PNG downloaded successfully!",
+            corsFallbackMsg: "If Google tiles block PNG (CORS), please use A4/A3 Print/PDF."
         }
     };
 
+    const MARKER_CATEGORIES = [
+        { code: 'PHI', name: 'PHI Office', color: '#1d4ed8' },
+        { code: 'PHM', name: 'PHMM Office', color: '#15803d' },
+        { code: 'H',   name: 'Hospital', color: '#dc2626' },
+        { code: 'C',   name: 'Clinic', color: '#ea580c' },
+        { code: 'GOV', name: 'Govt. Inst.', color: '#7e22ce' },
+        { code: 'PVT', name: 'Private Inst.', color: '#334155' },
+        { code: 'REL', name: 'Religious', color: '#b45309' },
+        { code: 'IRR', name: 'Irrigation', color: '#0284c7' },
+        { code: 'IMP', name: 'Important', color: '#be185d' }
+    ];
+
     let currentLang = 'ta';
+    let selectedMarkerCode = null;
+    let isDrawingPHMM = false;
+    let currentPHMMPoints = [];
+    let currentPHMMPolyline = null;
+    let savedPHMMLines = [];     // array of [[lat, lng], ...]
+    let phmmLeafletLayers = [];
+    let placedMarkersData = [];  // array of { id, code, lat, lng, label }
+    let leafletMarkers = {};
 
     function setLanguage(lang) {
         currentLang = lang;
-        document.getElementById('btn-lang-ta').className = lang === 'ta'
-            ? 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
-            : 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
-        document.getElementById('btn-lang-en').className = lang === 'en'
-            ? 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
-            : 'px-2.5 py-1 rounded-md text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
-
+        document.getElementById('btn-lang-ta').className = lang === 'ta' ? 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-sm' : 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold text-slate-600';
+        document.getElementById('btn-lang-en').className = lang === 'en' ? 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-sm' : 'px-2.5 py-0.5 rounded-md text-[11px] font-semibold text-slate-600';
         document.querySelectorAll('[data-i18n]').forEach(el => {
-            const key = el.getAttribute('data-i18n');
-            if (i18n[lang][key]) el.innerText = i18n[lang][key];
+            const k = el.getAttribute('data-i18n');
+            if (i18n[lang][k]) el.innerText = i18n[lang][k];
         });
     }
 
     function showToast(key, type = 'success') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
-        const bgClass = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
-        const icon = type === 'error' ? 'fa-circle-exclamation' : (type === 'info' ? 'fa-circle-info' : 'fa-circle-check');
-        toast.className = `toast ${bgClass} text-white px-4 py-2 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap`;
-        toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${i18n[currentLang][key] || key}</span>`;
+        const bg = type === 'error' ? 'bg-red-600' : (type === 'info' ? 'bg-slate-800' : 'bg-emerald-600');
+        toast.className = `toast ${bg} text-white px-4 py-2 rounded-full shadow-xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap`;
+        toast.innerHTML = `<span>${i18n[currentLang][key] || key}</span>`;
         container.appendChild(toast);
-        setTimeout(() => {
-            toast.style.opacity = '0';
-            toast.style.transition = 'opacity 0.3s ease';
-            setTimeout(() => toast.remove(), 300);
-        }, 3000);
+        setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.3s'; setTimeout(() => toast.remove(), 300); }, 3000);
     }
 
     function toggleSidebar() {
-        const sidebar = document.getElementById('sidebar');
-        const backdrop = document.getElementById('sidebar-backdrop');
-        const isClosed = sidebar.classList.contains('-translate-x-full');
-        if (isClosed) {
-            sidebar.classList.remove('-translate-x-full');
-            backdrop.classList.remove('hidden');
-        } else {
-            sidebar.classList.add('-translate-x-full');
-            backdrop.classList.add('hidden');
-        }
+        document.getElementById('sidebar').classList.toggle('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+
+    function updateMapTitle(val) {
+        document.getElementById('display-map-title').innerText = val || 'PHI Area Map';
+    }
+
+    function toggleLegend() {
+        const show = document.getElementById('toggle-legend').checked;
+        document.getElementById('map-legend-widget').style.display = show ? 'block' : 'none';
     }
 
     // ==========================================
-    // 2. PROJ4JS (SLD99 EPSG:5235 -> WGS84 EPSG:4326)
-    // ==========================================
-    proj4.defs("EPSG:5235", "+proj=tmerc +lat_0=7.000471527777778 +lon_0=80.77171308333333 +k=0.9999238418 +x_0=500000 +y_0=500000 +ellps=evrst30 +units=m +no_defs");
-    proj4.defs("EPSG:4326", "+proj=longlat +datum=WGS84 +no_defs");
-
-    function convertCoordIfNeeded(coord) {
-        if (!Array.isArray(coord) || coord.length < 2) return coord;
-        const x = Number(coord[0]);
-        const y = Number(coord[1]);
-        if (isNaN(x) || isNaN(y)) return coord;
-        if (Math.abs(x) > 180 || Math.abs(y) > 90) {
-            try { return proj4("EPSG:5235", "EPSG:4326", [x, y]); } catch (e) { return [x, y]; }
-        }
-        return [x, y];
-    }
-
-    function reprojectGeometry(obj) {
-        if (!obj) return obj;
-        if (typeof obj[0] === 'number' && typeof obj[1] === 'number') return convertCoordIfNeeded(obj);
-        if (Array.isArray(obj)) return obj.map(item => reprojectGeometry(item));
-        return obj;
-    }
-
-    // ==========================================
-    // 3. LEAFLET MAP & COLLAPSIBLE ZOOM PILL UX
+    // 2. LEAFLET MAP & GOOGLE BASE LAYERS
     // ==========================================
     const map = L.map('map', {
-        center: [9.74, 80.07],
+        center: [9.7445, 80.0682], // Atchuvely / Valikamam East, Jaffna
         zoom: 13,
-        zoomControl: false, // Disabled default bulky controls
-        zoomSnap: 0.25,     // Smooth native pinch & wheel zoom
+        zoomControl: false,
+        zoomSnap: 0.25,
         zoomDelta: 0.5
     });
 
-    function syncZoomUI() {
-        const z = map.getZoom();
-        const badge = document.getElementById('zoom-level-badge');
-        const slider = document.getElementById('zoom-slider');
-        if (badge) badge.innerText = Number(z).toFixed(z % 1 === 0 ? 0 : 1) + 'x';
-        if (slider) slider.value = z;
-    }
-    map.on('zoomend zoom', syncZoomUI);
+    const baseLayers = {
+        black: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 21,
+            crossOrigin: true,
+            attribution: '&copy; Google Maps'
+        }),
+        roads: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+            maxZoom: 21,
+            crossOrigin: true,
+            attribution: '&copy; Google Maps'
+        }),
+        hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+            maxZoom: 21,
+            crossOrigin: true,
+            attribution: '&copy; Google Maps'
+        }),
+        satellite: L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            maxZoom: 21,
+            crossOrigin: true,
+            attribution: '&copy; Google Maps'
+        })
+    };
 
-    function onZoomSliderChange(val) {
-        map.setZoom(Number(val));
+    let currentBaseLayer = baseLayers.black.addTo(map);
+
+    function switchBaseLayer(type) {
+        if (currentBaseLayer) map.removeLayer(currentBaseLayer);
+        currentBaseLayer = baseLayers[type] || baseLayers.black;
+        currentBaseLayer.addTo(map);
+
+        const mapEl = document.getElementById('map');
+        if (type === 'black') {
+            mapEl.classList.add('official-black-map');
+        } else {
+            mapEl.classList.remove('official-black-map');
+        }
+
+        document.querySelectorAll('.base-layer-btn').forEach(btn => {
+            const active = btn.getAttribute('data-layer') === type;
+            btn.className = active
+                ? 'base-layer-btn py-2 px-2 rounded-lg text-[11px] font-bold border flex items-center justify-center gap-1.5 bg-slate-900 text-white border-slate-900 shadow-sm'
+                : 'base-layer-btn py-2 px-2 rounded-lg text-[11px] font-semibold border flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
+        });
     }
 
+    // ==========================================
+    // 3. COMPACT COLLAPSIBLE ZOOM CONTROLS
+    // ==========================================
     function toggleZoomPopover(e) {
         if (e) e.stopPropagation();
         document.getElementById('zoom-popover').classList.toggle('hidden-popover');
     }
 
     function closeZoomPopover() {
-        document.getElementById('zoom-popover').classList.add('hidden-popover');
+        const pop = document.getElementById('zoom-popover');
+        if (pop) pop.classList.add('hidden-popover');
     }
 
-    // Auto-collapse zoom popover when interacting with the map
-    map.on('click movestart', closeZoomPopover);
-    syncZoomUI();
-
-    const baseLayers = {
-        roads: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 21, crossOrigin: true, attribution: '&copy; Google Maps' }),
-        hybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', { maxZoom: 21, crossOrigin: true, attribution: '&copy; Google Maps' }),
-        satellite: L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 21, crossOrigin: true, attribution: '&copy; Google Maps' }),
-        clean: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', { maxZoom: 21, crossOrigin: true, attribution: '&copy; Google Maps' })
-    };
-
-    let currentBaseLayer = baseLayers.roads.addTo(map);
-
-    function switchBaseLayer(type) {
-        if (currentBaseLayer) map.removeLayer(currentBaseLayer);
-        currentBaseLayer = baseLayers[type].addTo(map);
-
-        const mapEl = document.getElementById('map');
-        if (type === 'clean') mapEl.classList.add('clean-map-filter');
-        else mapEl.classList.remove('clean-map-filter');
-
-        document.querySelectorAll('.base-layer-btn').forEach(btn => {
-            const isActive = btn.getAttribute('data-layer') === type;
-            btn.className = isActive
-                ? 'base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-blue-600 text-white border-blue-600 shadow-sm'
-                : 'base-layer-btn py-2 px-2 rounded-lg text-xs font-semibold border transition-all flex items-center justify-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50';
-        });
+    function onZoomSliderChange(val) {
+        map.setZoom(parseFloat(val));
     }
 
+    map.on('zoomend', () => {
+        const z = map.getZoom();
+        const badge = document.getElementById('zoom-level-badge');
+        const slider = document.getElementById('zoom-slider');
+        if (badge) badge.innerText = Number.isInteger(z) ? `${z}x` : `${z.toFixed(1)}x`;
+        if (slider) slider.value = z;
+    });
+
     // ==========================================
-    // 4. BOUNDARY LAYERS, INVERSE MASK & STYLING
+    // 4. GN BOUNDARIES (SLD99 / WGS84), MASK & MERGE
     // ==========================================
-    let uploadedLayers = [];
+    if (typeof proj4 !== 'undefined') {
+        proj4.defs('EPSG:5235', '+proj=tmerc +lat_0=7.000471527777778 +lon_0=80.77171308333333 +k=0.9999238418 +x_0=500000 +y_0=500000 +ellps=GRS80 +towgs84=-0.293,766.95,87.713,-0.195704,-1.695068,-3.473016,-0.039338 +units=m +no_defs');
+    }
+
+    let gnLayers = []; // [{ id, name, geojson, leafletLayer }]
     let maskLayer = null;
-    let maskStyleMode = 'white';
 
-    function setMaskStyle(mode) {
-        maskStyleMode = mode;
-        document.getElementById('btn-mask-white').className = mode === 'white' ? 'flex-1 py-0.5 rounded bg-white text-slate-900 shadow-sm' : 'flex-1 py-0.5 rounded text-slate-600';
-        document.getElementById('btn-mask-dim').className = mode === 'dim' ? 'flex-1 py-0.5 rounded bg-white text-slate-900 shadow-sm' : 'flex-1 py-0.5 rounded text-slate-600';
+    function reprojectCoords(coords) {
+        if (typeof coords[0] === 'number') {
+            if (Math.abs(coords[0]) > 180 || Math.abs(coords[1]) > 90) {
+                if (typeof proj4 !== 'undefined') {
+                    return proj4('EPSG:5235', 'EPSG:4326', [coords[0], coords[1]]);
+                }
+            }
+            return coords;
+        }
+        return coords.map(reprojectCoords);
+    }
+
+    function normalizeGeoJSON(raw) {
+        const fc = raw.type === 'FeatureCollection'
+            ? raw
+            : (raw.type === 'Feature' ? { type: 'FeatureCollection', features: [raw] } : { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: raw }] });
+        fc.features.forEach(f => {
+            if (f.geometry && f.geometry.coordinates) {
+                f.geometry.coordinates = reprojectCoords(f.geometry.coordinates);
+            }
+        });
+        return fc;
+    }
+
+    function addGNBoundary(name, rawGeojson) {
+        const geojson = normalizeGeoJSON(rawGeojson);
+        const id = 'gn_' + Date.now() + Math.floor(Math.random() * 999);
+        const leafletLayer = L.geoJSON(geojson, {
+            style: {
+                color: '#000000',
+                weight: 3,
+                opacity: 1,
+                fillColor: '#000000',
+                fillOpacity: 0.03
+            },
+            onEachFeature: (feature, layer) => {
+                const label = (feature.properties && (feature.properties.name || feature.properties.GN_NAME || feature.properties.GND_N)) || name;
+                layer.bindTooltip(label, { permanent: document.getElementById('toggle-labels').checked, direction: 'center', className: 'area-label' });
+            }
+        }).addTo(map);
+
+        gnLayers.push({ id, name, geojson, leafletLayer });
+        renderGNLayersList();
         updateMaskLayer();
     }
 
-    function getBoundaryStyle() {
-        return {
-            color: document.getElementById('style-color').value,
-            weight: Number(document.getElementById('style-weight').value),
-            fillColor: document.getElementById('style-color').value,
-            fillOpacity: Number(document.getElementById('style-opacity').value)
-        };
-    }
-
-    function normalizeToGeoJSON(rawData, fallbackName) {
-        let geo = null;
-        if (rawData.type === 'FeatureCollection' || rawData.type === 'Feature') {
-            geo = JSON.parse(JSON.stringify(rawData));
-        } else if (['Polygon', 'MultiPolygon', 'LineString', 'Point'].includes(rawData.type)) {
-            geo = { type: 'Feature', properties: { name: fallbackName }, geometry: JSON.parse(JSON.stringify(rawData)) };
-        } else if (Array.isArray(rawData)) {
-            geo = { type: 'Feature', properties: { name: fallbackName }, geometry: { type: 'Polygon', coordinates: [JSON.parse(JSON.stringify(rawData))] } };
-        }
-        if (!geo) throw new Error('Unsupported JSON structure');
-
-        if (geo.type === 'FeatureCollection') {
-            geo.features.forEach(f => { if (f.geometry?.coordinates) f.geometry.coordinates = reprojectGeometry(f.geometry.coordinates); });
-        } else if (geo.type === 'Feature' && geo.geometry?.coordinates) {
-            geo.geometry.coordinates = reprojectGeometry(geo.geometry.coordinates);
-        }
-        return geo;
-    }
-
-    function addGeoJSONLayer(rawData, fileName) {
-        try {
-            const cleanName = fileName.replace(/\.(geo)?json$/i, '');
-            const geojson = normalizeToGeoJSON(rawData, cleanName);
-            const showLabels = document.getElementById('toggle-labels').checked;
-
-            const layer = L.geoJSON(geojson, {
-                style: getBoundaryStyle,
-                onEachFeature: (feature, lyr) => {
-                    const p = feature.properties || {};
-                    const labelText = p.GN_NAME || p.NAME || p.name || p.GND_NAME || cleanName;
-                    if (labelText && (feature.geometry.type === 'Polygon' || feature.geometry.type === 'MultiPolygon')) {
-                        lyr.bindTooltip(String(labelText), { permanent: showLabels, direction: 'center', className: 'area-label' });
-                    }
-                }
-            }).addTo(map);
-
-            const id = 'layer_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            uploadedLayers.push({ id, name: cleanName, layer, geojson });
-            renderLayersList();
-            fitAllBoundaries();
-            updateMaskLayer();
-            return true;
-        } catch (err) {
-            console.error(err);
-            showToast('errorMsg', 'error');
-            return false;
-        }
-    }
-
-    function renderLayersList() {
+    function renderGNLayersList() {
         const list = document.getElementById('layers-list');
-        if (!uploadedLayers.length) { list.innerHTML = ''; return; }
-        list.innerHTML = uploadedLayers.map(item => `
-            <div class="flex items-center justify-between p-2 bg-white border border-slate-200 rounded-lg shadow-2xs">
-                <div class="flex items-center gap-2 overflow-hidden">
-                    <i class="fa-solid fa-draw-polygon text-rose-500 text-xs shrink-0"></i>
-                    <span class="text-xs font-semibold text-slate-700 truncate">${item.name}</span>
-                </div>
-                <button onclick="removeLayer('${item.id}')" class="text-slate-400 hover:text-red-600 p-1 rounded shrink-0">
-                    <i class="fa-solid fa-trash-can text-xs"></i>
+        if (!list) return;
+        list.innerHTML = gnLayers.map(l => `
+            <div class="flex items-center justify-between px-2 py-1 bg-white border border-slate-200 rounded-lg text-[11px]">
+                <span class="font-semibold text-slate-800 truncate flex items-center gap-1.5">
+                    <i class="fa-solid fa-draw-polygon text-slate-900"></i>${l.name}
+                </span>
+                <button onclick="removeGNLayer('${l.id}')" class="text-slate-400 hover:text-red-600 px-1" title="Remove">
+                    <i class="fa-solid fa-trash-can"></i>
                 </button>
             </div>
         `).join('');
     }
 
-    function removeLayer(id) {
-        const idx = uploadedLayers.findIndex(item => item.id === id);
-        if (idx !== -1) {
-            map.removeLayer(uploadedLayers[idx].layer);
-            uploadedLayers.splice(idx, 1);
-            renderLayersList();
-            updateMaskLayer();
-        }
-    }
-
-    function updateAllStyles() {
-        const style = getBoundaryStyle();
-        uploadedLayers.forEach(item => item.layer.setStyle(style));
-    }
+    window.removeGNLayer = function(id) {
+        const idx = gnLayers.findIndex(l => l.id === id);
+        if (idx === -1) return;
+        map.removeLayer(gnLayers[idx].leafletLayer);
+        gnLayers.splice(idx, 1);
+        renderGNLayersList();
+        updateMaskLayer();
+    };
 
     function toggleAllLabels() {
         const show = document.getElementById('toggle-labels').checked;
-        uploadedLayers.forEach(item => {
-            item.layer.eachLayer(lyr => {
-                const tt = lyr.getTooltip();
-                if (tt) {
-                    const content = tt.getContent();
-                    lyr.unbindTooltip();
-                    lyr.bindTooltip(content, { permanent: show, direction: 'center', className: 'area-label' });
+        gnLayers.forEach(item => {
+            item.leafletLayer.eachLayer(layer => {
+                const tip = layer.getTooltip();
+                if (tip) {
+                    if (show) layer.openTooltip();
+                    else layer.closeTooltip();
                 }
             });
         });
-    }
-
-    function fitAllBoundaries() {
-        if (!uploadedLayers.length) { showToast('noBoundsMsg', 'info'); return; }
-        const group = L.featureGroup(uploadedLayers.map(item => item.layer));
-        const bounds = group.getBounds();
-        if (bounds.isValid()) map.fitBounds(bounds, { padding: [36, 36] });
-        closeZoomPopover();
     }
 
     function updateMaskLayer() {
         if (maskLayer) { map.removeLayer(maskLayer); maskLayer = null; }
-        if (!document.getElementById('toggle-mask').checked || !uploadedLayers.length) return;
+        const mode = document.getElementById('select-mask').value;
+        if (mode === 'off' || gnLayers.length === 0) return;
 
-        const worldCoords = [[-90, -180], [-90, 180], [90, 180], [90, -180]];
+        const worldOuter = [
+            [-90, -180], [-90, 180], [90, 180], [90, -180]
+        ];
         const holes = [];
-        uploadedLayers.forEach(item => {
-            item.layer.eachLayer(lyr => {
-                if (lyr instanceof L.Polygon) {
-                    const extractRings = (arr) => {
-                        if (!Array.isArray(arr) || !arr.length) return;
-                        if (arr[0] instanceof L.LatLng) holes.push(arr.map(ll => [ll.lat, ll.lng]));
-                        else arr.forEach(extractRings);
-                    };
-                    extractRings(lyr.getLatLngs());
+        gnLayers.forEach(item => {
+            item.geojson.features.forEach(f => {
+                if (!f.geometry) return;
+                if (f.geometry.type === 'Polygon') {
+                    holes.push(f.geometry.coordinates[0].map(c => [c[1], c[0]]));
+                } else if (f.geometry.type === 'MultiPolygon') {
+                    f.geometry.coordinates.forEach(poly => {
+                        holes.push(poly[0].map(c => [c[1], c[0]]));
+                    });
                 }
             });
         });
 
-        if (holes.length) {
-            maskLayer = L.polygon([worldCoords, ...holes], {
-                color: 'transparent',
-                fillColor: maskStyleMode === 'white' ? '#ffffff' : '#0f172a',
-                fillOpacity: maskStyleMode === 'white' ? 0.88 : 0.45,
-                interactive: false
-            }).addTo(map);
-        }
+        maskLayer = L.polygon([worldOuter, ...holes], {
+            stroke: false,
+            fillColor: mode === 'white' ? '#ffffff' : '#0f172a',
+            fillOpacity: mode === 'white' ? 0.92 : 0.48,
+            interactive: false
+        }).addTo(map);
     }
 
-    // ==========================================
-    // 5. FILE UPLOAD & 3-GN SAMPLE
-    // ==========================================
-    const fileInput = document.getElementById('file-input');
-    const dropZone = document.getElementById('drop-zone');
+    function fitAllBoundaries() {
+        if (!gnLayers.length) {
+            showToast('noBoundsMsg', 'info');
+            return;
+        }
+        const group = L.featureGroup(gnLayers.map(l => l.leafletLayer));
+        map.fitBounds(group.getBounds(), { padding: [36, 36] });
+    }
 
-    function handleFiles(files) {
-        Array.from(files).forEach(file => {
+    function mergeAndDownloadGeoJSON() {
+        if (!gnLayers.length) {
+            showToast('noBoundsMsg', 'info');
+            return;
+        }
+        const merged = {
+            type: 'FeatureCollection',
+            features: gnLayers.flatMap(l => l.geojson.features)
+        };
+        const blob = new Blob([JSON.stringify(merged, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `SL_Merged_GN_Boundaries_${new Date().toISOString().slice(0, 10)}.geojson`;
+        a.click();
+        showToast('mergedMsg', 'success');
+    }
+
+    function loadSampleBoundary() {
+        const samples = [
+            {
+                name: 'Atchuvely West (J/287)',
+                data: {
+                    type: 'Feature',
+                    properties: { name: 'Atchuvely West (J/287)' },
+                    geometry: { type: 'Polygon', coordinates: [[[80.056, 9.752], [80.070, 9.752], [80.070, 9.739], [80.056, 9.739], [80.056, 9.752]]] }
+                }
+            },
+            {
+                name: 'Atchuvely South (J/286)',
+                data: {
+                    type: 'Feature',
+                    properties: { name: 'Atchuvely South (J/286)' },
+                    geometry: { type: 'Polygon', coordinates: [[[80.058, 9.739], [80.072, 9.739], [80.072, 9.727], [80.058, 9.727], [80.058, 9.739]]] }
+                }
+            },
+            {
+                name: 'Avarangal West (J/277)',
+                data: {
+                    type: 'Feature',
+                    properties: { name: 'Avarangal West (J/277)' },
+                    geometry: { type: 'Polygon', coordinates: [[[80.070, 9.748], [80.084, 9.748], [80.084, 9.734], [80.070, 9.734], [80.070, 9.748]]] }
+                }
+            }
+        ];
+        samples.forEach(s => addGNBoundary(s.name, s.data));
+        fitAllBoundaries();
+        showToast('sampleLoaded', 'success');
+    }
+
+    document.getElementById('file-input').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach(file => {
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = ev => {
                 try {
-                    const json = JSON.parse(e.target.result);
-                    if (addGeoJSONLayer(json, file.name)) showToast('loadedMsg', 'success');
-                } catch (err) { showToast('errorMsg', 'error'); }
+                    const parsed = JSON.parse(ev.target.result);
+                    addGNBoundary(file.name.replace(/\.(geo)?json$/i, ''), parsed);
+                    fitAllBoundaries();
+                    showToast('loadedMsg', 'success');
+                } catch {
+                    showToast('errorMsg', 'error');
+                }
             };
             reader.readAsText(file);
         });
-    }
-
-    fileInput.addEventListener('change', (e) => { if (e.target.files.length) handleFiles(e.target.files); e.target.value = ''; });
-    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('border-emerald-500', 'bg-emerald-50'); });
-    dropZone.addEventListener('dragleave', () => { dropZone.classList.remove('border-emerald-500', 'bg-emerald-50'); });
-    dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropZone.classList.remove('border-emerald-500', 'bg-emerald-50');
-        if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+        e.target.value = '';
     });
 
-    function loadSampleBoundary() {
-        const sample = {
-            type: "FeatureCollection",
-            features: [
-                {
-                    type: "Feature",
-                    properties: { GN_NAME: "Atchuvely West (J/287)", GN_CODE: "J/287" },
-                    geometry: { type: "Polygon", coordinates: [[[80.0560, 9.7495], [80.0680, 9.7510], [80.0715, 9.7415], [80.0645, 9.7365], [80.0545, 9.7395], [80.0560, 9.7495]]] }
-                },
-                {
-                    type: "Feature",
-                    properties: { GN_NAME: "Atchuvely South (J/286)", GN_CODE: "J/286" },
-                    geometry: { type: "Polygon", coordinates: [[[80.0680, 9.7510], [80.0815, 9.7490], [80.0830, 9.7380], [80.0715, 9.7415], [80.0680, 9.7510]]] }
-                },
-                {
-                    type: "Feature",
-                    properties: { GN_NAME: "Avarangal West (J/277)", GN_CODE: "J/277" },
-                    geometry: { type: "Polygon", coordinates: [[[80.0545, 9.7395], [80.0645, 9.7365], [80.0630, 9.7265], [80.0510, 9.7285], [80.0545, 9.7395]]] }
-                }
-            ]
-        };
-        addGeoJSONLayer(sample, "Valikamam_3GN_Sample.geojson");
-        showToast('sampleLoaded', 'success');
-        if (window.innerWidth < 1024) toggleSidebar();
+    // ==========================================
+    // 5. PHMM AREA DEMARCATION (GREEN DASHED LINE)
+    // ==========================================
+    function toggleDrawPHMM() {
+        isDrawingPHMM = !isDrawingPHMM;
+        const btn = document.getElementById('btn-draw-phmm');
+        const ctrl = document.getElementById('phmm-draw-controls');
+        if (isDrawingPHMM) {
+            selectedMarkerCode = null;
+            renderMarkerPalette();
+            map.getContainer().style.cursor = 'crosshair';
+            btn.className = 'py-1.5 px-2 bg-green-700 text-white border border-green-800 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1';
+            ctrl.classList.remove('hidden');
+        } else {
+            map.getContainer().style.cursor = '';
+            btn.className = 'py-1.5 px-2 bg-green-50 hover:bg-green-100 text-green-800 border border-green-300 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1';
+            ctrl.classList.add('hidden');
+            currentPHMMPoints = [];
+            if (currentPHMMPolyline) { map.removeLayer(currentPHMMPolyline); currentPHMMPolyline = null; }
+        }
     }
 
+    function undoPHMMPoint() {
+        if (!currentPHMMPoints.length) return;
+        currentPHMMPoints.pop();
+        if (currentPHMMPolyline) currentPHMMPolyline.setLatLngs(currentPHMMPoints);
+    }
+
+    function finishPHMMLine() {
+        if (currentPHMMPoints.length >= 2) {
+            savedPHMMLines.push([...currentPHMMPoints]);
+            localStorage.setItem('phi_phmm_lines', JSON.stringify(savedPHMMLines));
+            renderSavedPHMMLines();
+        }
+        toggleDrawPHMM();
+    }
+
+    function renderSavedPHMMLines() {
+        phmmLeafletLayers.forEach(l => map.removeLayer(l));
+        phmmLeafletLayers = [];
+        savedPHMMLines.forEach(pts => {
+            const line = L.polyline(pts, { color: '#15803d', weight: 3.5, dashArray: '10, 8' }).addTo(map);
+            phmmLeafletLayers.push(line);
+        });
+    }
+
+    function clearAllPHMMLines() {
+        savedPHMMLines = [];
+        localStorage.removeItem('phi_phmm_lines');
+        renderSavedPHMMLines();
+        currentPHMMPoints = [];
+        if (currentPHMMPolyline) { map.removeLayer(currentPHMMPolyline); currentPHMMPolyline = null; }
+    }
+
+    document.getElementById('phmm-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            try {
+                const fc = normalizeGeoJSON(JSON.parse(ev.target.result));
+                fc.features.forEach(f => {
+                    if (f.geometry && f.geometry.type === 'LineString') {
+                        savedPHMMLines.push(f.geometry.coordinates.map(c => [c[1], c[0]]));
+                    } else if (f.geometry && f.geometry.type === 'MultiLineString') {
+                        f.geometry.coordinates.forEach(seg => savedPHMMLines.push(seg.map(c => [c[1], c[0]])));
+                    }
+                });
+                localStorage.setItem('phi_phmm_lines', JSON.stringify(savedPHMMLines));
+                renderSavedPHMMLines();
+                showToast('loadedMsg', 'success');
+            } catch {
+                showToast('errorMsg', 'error');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
     // ==========================================
-    // 6. MERGE GEOJSON & A3/A4 PRINT/EXPORT
+    // 6. STANDARD MARKER PALETTE, GPS, MANUAL & SAVED PLACES
+    // ==========================================
+    function renderMarkerPalette() {
+        document.getElementById('marker-palette').innerHTML = MARKER_CATEGORIES.map(c => {
+            const active = selectedMarkerCode === c.code;
+            return `<button onclick="selectMarkerCategory('${c.code}')" class="p-1.5 rounded-lg border text-[10px] font-bold flex flex-col items-center gap-0.5 transition-all ${active ? 'ring-2 ring-slate-900 bg-slate-100 border-slate-900' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+                <span class="w-5 h-5 rounded-full text-white flex items-center justify-center text-[8px] font-extrabold" style="background:${c.color}">${c.code}</span>
+                <span class="truncate w-full text-center text-slate-700">${c.name}</span>
+            </button>`;
+        }).join('');
+    }
+
+    function renderLegendCodes() {
+        document.getElementById('legend-codes-grid').innerHTML = MARKER_CATEGORIES.map(c => `
+            <div class="flex items-center gap-1">
+                <span class="w-4 h-4 rounded-full text-white flex items-center justify-center text-[6px] font-extrabold shrink-0" style="background:${c.color}">${c.code}</span>
+                <span class="truncate">${c.name}</span>
+            </div>
+        `).join('');
+    }
+
+    function selectMarkerCategory(code) {
+        if (isDrawingPHMM) toggleDrawPHMM();
+        selectedMarkerCode = selectedMarkerCode === code ? null : code;
+        map.getContainer().style.cursor = selectedMarkerCode ? 'crosshair' : '';
+        renderMarkerPalette();
+    }
+
+    function renderSavedPlacesList() {
+        const listEl = document.getElementById('saved-places-list');
+        const countEl = document.getElementById('saved-places-count');
+        if (countEl) countEl.innerText = placedMarkersData.length;
+        if (!listEl) return;
+
+        if (!placedMarkersData.length) {
+            listEl.innerHTML = `<div class="text-[10px] text-slate-400 text-center py-2 bg-slate-50 rounded-lg border border-dashed border-slate-200">${currentLang === 'ta' ? 'இன்னும் இடங்கள் சேர்க்கப்படவில்லை' : 'No places pinned yet'}</div>`;
+            return;
+        }
+
+        listEl.innerHTML = placedMarkersData.map(item => {
+            const cat = MARKER_CATEGORIES.find(c => c.code === item.code) || MARKER_CATEGORIES[0];
+            const displayName = item.label || cat.name;
+            const coordsText = `${Number(item.lat).toFixed(5)}, ${Number(item.lng).toFixed(5)}`;
+            return `
+                <div class="flex items-center gap-2 px-2 py-1.5 bg-white border border-slate-200 rounded-lg text-[10px]">
+                    <span class="w-6 h-6 rounded-full text-white flex items-center justify-center text-[8px] font-extrabold shrink-0" style="background:${cat.color}">${cat.code}</span>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold text-slate-800 truncate">${displayName}</div>
+                        <div class="text-[9px] text-slate-500 font-mono truncate">${coordsText}</div>
+                    </div>
+                    <button onclick="zoomToMarker('${item.id}')" title="Go To / Zoom" class="p-1.5 rounded bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-600 transition-colors">
+                        <i class="fa-solid fa-location-arrow text-[9px]"></i>
+                    </button>
+                    <button onclick="deleteMarker('${item.id}')" title="Delete" class="p-1.5 rounded bg-red-50 hover:bg-red-600 hover:text-white text-red-600 transition-colors">
+                        <i class="fa-solid fa-trash-can text-[9px]"></i>
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function addMarkerToMap(data) {
+        const cat = MARKER_CATEGORIES.find(c => c.code === data.code) || MARKER_CATEGORIES[0];
+        const icon = L.divIcon({
+            className: '',
+            html: `<div class="phi-marker-pin" style="background:${cat.color}">${cat.code}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+        });
+        const m = L.marker([data.lat, data.lng], { icon }).addTo(map);
+        const labelHtml = data.label ? `<div class="font-bold text-xs mb-1">${data.label}</div>` : '';
+        const coordHtml = `<div class="text-[9px] font-mono text-slate-400 mb-1.5">${Number(data.lat).toFixed(5)}, ${Number(data.lng).toFixed(5)}</div>`;
+        m.bindPopup(`<div class="text-center p-1">${labelHtml}<div class="text-[10px] text-slate-600">${cat.name} (${cat.code})</div>${coordHtml}<button onclick="deleteMarker('${data.id}')" class="px-2.5 py-1 bg-red-600 text-white text-[10px] font-bold rounded">Delete</button></div>`);
+        leafletMarkers[data.id] = m;
+    }
+
+    function createAndSavePin(code, lat, lng, label) {
+        const data = {
+            id: 'm_' + Date.now() + Math.floor(Math.random() * 999),
+            code: code,
+            lat: Number(lat),
+            lng: Number(lng),
+            label: (label || '').trim()
+        };
+        placedMarkersData.push(data);
+        localStorage.setItem('phi_markers', JSON.stringify(placedMarkersData));
+        addMarkerToMap(data);
+        renderSavedPlacesList();
+        return data;
+    }
+
+    window.zoomToMarker = function(id) {
+        const item = placedMarkersData.find(x => x.id === id);
+        if (!item) return;
+        map.setView([item.lat, item.lng], Math.max(map.getZoom(), 17), { animate: true });
+        if (leafletMarkers[id]) leafletMarkers[id].openPopup();
+    };
+
+    window.deleteMarker = function(id) {
+        if (leafletMarkers[id]) { map.removeLayer(leafletMarkers[id]); delete leafletMarkers[id]; }
+        placedMarkersData = placedMarkersData.filter(x => x.id !== id);
+        localStorage.setItem('phi_markers', JSON.stringify(placedMarkersData));
+        renderSavedPlacesList();
+    };
+
+    function clearAllMarkers() {
+        Object.values(leafletMarkers).forEach(m => map.removeLayer(m));
+        leafletMarkers = {};
+        placedMarkersData = [];
+        localStorage.removeItem('phi_markers');
+        renderSavedPlacesList();
+    }
+
+    // Method 1: Live GPS Location Pinning
+    function pinCurrentGPSLocation() {
+        if (!navigator.geolocation) {
+            showToast('gpsErrorMsg', 'error');
+            return;
+        }
+        const code = selectedMarkerCode || 'PHI';
+        const btn = document.getElementById('btn-gps-pin');
+        const origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>GPS...</span>`;
+        showToast('gpsLoadingMsg', 'info');
+
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude;
+                const lng = pos.coords.longitude;
+                const label = document.getElementById('marker-custom-label').value.trim();
+                const pin = createAndSavePin(code, lat, lng, label);
+                document.getElementById('marker-custom-label').value = '';
+                map.setView([lat, lng], 17, { animate: true });
+                if (leafletMarkers[pin.id]) leafletMarkers[pin.id].openPopup();
+                showToast('gpsSuccessMsg', 'success');
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            },
+            () => {
+                showToast('gpsErrorMsg', 'error');
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+    }
+
+    // Allow pasting "lat, lng" directly into the Latitude box
+    function handleLatLngPaste(e) {
+        const text = (e.clipboardData || window.clipboardData).getData('text');
+        if (text && text.includes(',')) {
+            const parts = text.split(',').map(s => s.trim());
+            if (parts.length >= 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]))) {
+                e.preventDefault();
+                document.getElementById('input-pin-lat').value = parts[0];
+                document.getElementById('input-pin-lng').value = parts[1];
+            }
+        }
+    }
+
+    // Method 2: Manual Lat / Lng Entry
+    function addManualLatLngPin() {
+        const latInput = document.getElementById('input-pin-lat');
+        const lngInput = document.getElementById('input-pin-lng');
+        let latStr = latInput.value.trim();
+        let lngStr = lngInput.value.trim();
+
+        // Support typing "lat, lng" into the first box as well
+        if (latStr.includes(',') && !lngStr) {
+            const parts = latStr.split(',').map(s => s.trim());
+            latStr = parts[0];
+            lngStr = parts[1] || '';
+        }
+
+        const lat = parseFloat(latStr);
+        const lng = parseFloat(lngStr);
+        if (isNaN(lat) || isNaN(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+            showToast('invalidCoordMsg', 'error');
+            return;
+        }
+
+        const code = selectedMarkerCode || 'PHI';
+        const label = document.getElementById('marker-custom-label').value.trim();
+        const pin = createAndSavePin(code, lat, lng, label);
+        document.getElementById('marker-custom-label').value = '';
+        latInput.value = '';
+        lngInput.value = '';
+        map.setView([lat, lng], 17, { animate: true });
+        if (leafletMarkers[pin.id]) leafletMarkers[pin.id].openPopup();
+        showToast('pinAddedMsg', 'success');
+    }
+
+    // Export / Import Saved Pins JSON
+    function exportPinsJSON() {
+        if (!placedMarkersData.length) {
+            showToast(currentLang === 'ta' ? 'ஏற்றுமதி செய்ய இடங்கள் இல்லை' : 'No saved pins to export', 'info');
+            return;
+        }
+        const blob = new Blob([JSON.stringify(placedMarkersData, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `SL_PHI_Saved_Pins_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        showToast('pinsExportedMsg', 'success');
+    }
+
+    document.getElementById('pins-file-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (!Array.isArray(parsed)) throw new Error('Invalid pins JSON');
+                parsed.forEach(p => {
+                    if (p && !isNaN(Number(p.lat)) && !isNaN(Number(p.lng))) {
+                        createAndSavePin(p.code || 'IMP', p.lat, p.lng, p.label || '');
+                    }
+                });
+                showToast('pinsImportedMsg', 'success');
+            } catch {
+                showToast('errorMsg', 'error');
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    });
+
+    // Method 3: Unified Map Click Handler (Tap-to-Pin & PHMM Drawing)
+    map.on('click', (e) => {
+        closeZoomPopover();
+        if (isDrawingPHMM) {
+            currentPHMMPoints.push([e.latlng.lat, e.latlng.lng]);
+            if (!currentPHMMPolyline) {
+                currentPHMMPolyline = L.polyline(currentPHMMPoints, { color: '#15803d', weight: 3.5, dashArray: '10, 8' }).addTo(map);
+            } else {
+                currentPHMMPolyline.setLatLngs(currentPHMMPoints);
+            }
+            return;
+        }
+        if (selectedMarkerCode) {
+            const label = document.getElementById('marker-custom-label').value.trim();
+            createAndSavePin(selectedMarkerCode, e.latlng.lat, e.latlng.lng, label);
+            document.getElementById('marker-custom-label').value = '';
+            showToast('pinAddedMsg', 'success');
+        }
+    });
+
+    // ==========================================
+    // 7. A3 / A4 PRINT FRAME & EXACT-CROP PNG EXPORT
     // ==========================================
     let currentPaperSize = 'A4';
     let currentOrientation = 'landscape';
 
     function setPaperSize(size) {
         currentPaperSize = size;
-        document.getElementById('btn-size-a4').className = size === 'A4' ? 'flex-1 py-1 rounded-md text-xs font-bold transition-all bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
-        document.getElementById('btn-size-a3').className = size === 'A3' ? 'flex-1 py-1 rounded-md text-xs font-bold transition-all bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        document.getElementById('btn-size-a4').className = size === 'A4' ? 'flex-1 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-xs font-bold text-slate-600';
+        document.getElementById('btn-size-a3').className = size === 'A3' ? 'flex-1 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-xs font-bold text-slate-600';
         updatePrintFrame();
     }
 
     function setOrientation(orient) {
         currentOrientation = orient;
-        document.getElementById('btn-orient-portrait').className = orient === 'portrait' ? 'flex-1 py-1 rounded-md text-[11px] font-semibold transition-all bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900';
-        document.getElementById('btn-orient-landscape').className = orient === 'landscape' ? 'flex-1 py-1 rounded-md text-[11px] font-semibold transition-all bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-[11px] font-semibold transition-all text-slate-600 hover:text-slate-900';
+        document.getElementById('btn-orient-portrait').className = orient === 'portrait' ? 'flex-1 py-1 rounded-md text-[10px] font-semibold bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-[10px] font-semibold text-slate-600';
+        document.getElementById('btn-orient-landscape').className = orient === 'landscape' ? 'flex-1 py-1 rounded-md text-[10px] font-semibold bg-white text-slate-900 shadow-sm' : 'flex-1 py-1 rounded-md text-[10px] font-semibold text-slate-600';
         updatePrintFrame();
     }
 
@@ -863,34 +1351,14 @@
         const isLandscape = currentOrientation === 'landscape';
         const ratio = isLandscape ? (297 / 210) : (210 / 297);
         const dims = currentPaperSize === 'A3' ? (isLandscape ? '420 × 297 mm' : '297 × 420 mm') : (isLandscape ? '297 × 210 mm' : '210 × 297 mm');
-
-        const mapRect = document.getElementById('map-wrapper').getBoundingClientRect();
-        let w = mapRect.width * 0.84;
-        let h = w / ratio;
-        if (h > mapRect.height * 0.82) { h = mapRect.height * 0.82; w = h * ratio; }
+        const rect = document.getElementById('map-wrapper').getBoundingClientRect();
+        let w = rect.width * 0.86, h = w / ratio;
+        if (h > rect.height * 0.84) { h = rect.height * 0.84; w = h * ratio; }
         box.style.width = `${Math.round(w)}px`;
         box.style.height = `${Math.round(h)}px`;
         badge.innerText = `${currentPaperSize} ${isLandscape ? 'Landscape' : 'Portrait'} (${dims})`;
     }
     window.addEventListener('resize', updatePrintFrame);
-
-    function mergeAndDownloadGeoJSON() {
-        if (!uploadedLayers.length) { showToast('noBoundsMsg', 'info'); return; }
-        const features = [];
-        uploadedLayers.forEach(item => {
-            const g = item.geojson;
-            if (g.type === 'FeatureCollection' && Array.isArray(g.features)) features.push(...g.features);
-            else if (g.type === 'Feature') features.push(g);
-        });
-        const blob = new Blob([JSON.stringify({ type: 'FeatureCollection', features }, null, 2)], { type: 'application/geo+json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `SL_Merged_GN_Boundaries_${new Date().toISOString().slice(0, 10)}.geojson`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('mergedMsg', 'success');
-    }
 
     function printPaper(paperSize) {
         currentPaperSize = paperSize;
@@ -906,30 +1374,89 @@
         showToast('exportingMsg', 'info');
 
         try {
-            const fullCanvas = await html2canvas(document.getElementById('map'), {
+            const wrapper = document.getElementById('map-wrapper');
+            const mapEl = document.getElementById('map');
+            const wrapRect = wrapper.getBoundingClientRect();
+            const isLandscape = currentOrientation === 'landscape';
+            const ratio = isLandscape ? (297 / 210) : (210 / 297);
+
+            const frameOverlay = document.getElementById('print-frame-overlay');
+            const frameBox = document.getElementById('print-frame-box');
+            let cropX = 0, cropY = 0, cropW = wrapRect.width, cropH = wrapRect.height;
+
+            if (frameOverlay && !frameOverlay.classList.contains('hidden') && frameBox) {
+                const br = frameBox.getBoundingClientRect();
+                cropX = Math.max(0, br.left - wrapRect.left);
+                cropY = Math.max(0, br.top - wrapRect.top);
+                cropW = Math.min(wrapRect.width - cropX, br.width);
+                cropH = Math.min(wrapRect.height - cropY, br.height);
+            } else {
+                cropW = wrapRect.width;
+                cropH = cropW / ratio;
+                if (cropH > wrapRect.height) { cropH = wrapRect.height; cropW = cropH * ratio; }
+                cropX = (wrapRect.width - cropW) / 2;
+                cropY = (wrapRect.height - cropH) / 2;
+            }
+
+            const scale = paperSize === 'A3' ? 3 : 2;
+            function parseTranslate(t) {
+                if (!t || t === 'none') return null;
+                let m = t.match(/translate3d\(\s*([-\d.]+)px,\s*([-\d.]+)px,\s*([-\d.]+)px\s*\)/);
+                if (m) return { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+                m = t.match(/translate\(\s*([-\d.]+)px,\s*([-\d.]+)px\s*\)/);
+                if (m) return { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+                m = t.match(/matrix\(\s*([-\d.e]+),\s*([-\d.e]+),\s*([-\d.e]+),\s*([-\d.e]+),\s*([-\d.e]+),\s*([-\d.e]+)\s*\)/);
+                if (m) return { x: parseFloat(m[5]), y: parseFloat(m[6]) };
+                return null;
+            }
+
+            const canvas = await html2canvas(wrapper, {
                 useCORS: true,
                 allowTaint: false,
-                scale: paperSize === 'A3' ? 3 : 2,
+                scale: scale,
+                logging: false,
                 backgroundColor: '#ffffff',
-                ignoreElements: (el) => el.id === 'zoom-widget' || el.id === 'print-frame-overlay'
+                ignoreElements: el => (el.id === 'zoom-widget' || el.id === 'print-frame-overlay' || el.id === 'sidebar-toggle-btn' || el.id === 'toast-container'),
+                onclone: (clonedDoc) => {
+                    ['zoom-widget', 'print-frame-overlay', 'sidebar-toggle-btn', 'toast-container'].forEach(id => {
+                        const n = clonedDoc.getElementById(id);
+                        if (n) n.style.display = 'none';
+                    });
+                    const selectors = ['.leaflet-map-pane', '.leaflet-tile-pane', '.leaflet-overlay-pane', '.leaflet-marker-pane', '.leaflet-tooltip-pane', '.leaflet-overlay-pane svg', '.leaflet-tile', '.leaflet-tooltip', '.leaflet-marker-icon'];
+                    clonedDoc.querySelectorAll(selectors.join(',')).forEach(el => {
+                        const comp = clonedDoc.defaultView ? clonedDoc.defaultView.getComputedStyle(el) : null;
+                        const pos = parseTranslate(el.style.transform || (comp ? comp.transform : ''));
+                        if (pos) {
+                            el.style.transform = 'none';
+                            el.style.webkitTransform = 'none';
+                            el.style.left = ((parseFloat(el.style.left) || 0) + pos.x) + 'px';
+                            el.style.top = ((parseFloat(el.style.top) || 0) + pos.y) + 'px';
+                        }
+                    });
+                    const origSvgs = mapEl.querySelectorAll('.leaflet-overlay-pane svg');
+                    clonedDoc.querySelectorAll('.leaflet-overlay-pane svg').forEach((svg, i) => {
+                        if (origSvgs[i]) {
+                            const r = origSvgs[i].getBoundingClientRect();
+                            svg.setAttribute('width', origSvgs[i].getAttribute('width') || Math.round(r.width));
+                            svg.setAttribute('height', origSvgs[i].getAttribute('height') || Math.round(r.height));
+                            const vb = origSvgs[i].getAttribute('viewBox');
+                            if (vb) svg.setAttribute('viewBox', vb);
+                            svg.style.overflow = 'visible';
+                        }
+                    });
+                }
             });
 
-            const isLandscape = currentOrientation === 'landscape';
-            const targetRatio = isLandscape ? (297 / 210) : (210 / 297);
-            let cropW = fullCanvas.width;
-            let cropH = cropW / targetRatio;
-            if (cropH > fullCanvas.height) { cropH = fullCanvas.height; cropW = cropH * targetRatio; }
-
             const out = document.createElement('canvas');
-            out.width = Math.round(cropW);
-            out.height = Math.round(cropH);
+            out.width = Math.round(cropW * scale);
+            out.height = Math.round(cropH * scale);
             const ctx = out.getContext('2d');
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, out.width, out.height);
-            ctx.drawImage(fullCanvas, (fullCanvas.width - cropW) / 2, (fullCanvas.height - cropH) / 2, cropW, cropH, 0, 0, out.width, out.height);
+            ctx.drawImage(canvas, Math.round(cropX * scale), Math.round(cropY * scale), out.width, out.height, 0, 0, out.width, out.height);
 
             const link = document.createElement('a');
-            link.download = `SL_Area_Map_${paperSize}_${currentOrientation}_${new Date().toISOString().slice(0, 10)}.png`;
+            link.download = `SL_PHI_Area_Map_${paperSize}_${currentOrientation}_${new Date().toISOString().slice(0, 10)}.png`;
             link.href = out.toDataURL('image/png');
             link.click();
             showToast('exportedMsg', 'success');
@@ -941,6 +1468,19 @@
             btn.innerHTML = orig;
         }
     }
+
+    // ==========================================
+    // 8. INIT & RESTORE LOCALSTORAGE
+    // ==========================================
+    renderMarkerPalette();
+    renderLegendCodes();
+    try {
+        const storedPHMM = JSON.parse(localStorage.getItem('phi_phmm_lines') || '[]');
+        if (Array.isArray(storedPHMM)) { savedPHMMLines = storedPHMM; renderSavedPHMMLines(); }
+        const storedMarkers = JSON.parse(localStorage.getItem('phi_markers') || '[]');
+        if (Array.isArray(storedMarkers)) { placedMarkersData = storedMarkers; placedMarkersData.forEach(addMarkerToMap); }
+    } catch {}
+    renderSavedPlacesList();
 </script>
 </body>
 </html>
