@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <!-- Proj4js for SLD99 (EPSG:5235) / Kandawala -> WGS84 auto-conversion -->
+    <!-- Proj4js for Sri Lanka SLD99 (EPSG:5235) -> WGS84 auto-conversion -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
 
     <!-- html2canvas for A3/A4 PNG Export -->
@@ -28,9 +28,11 @@
 
     <style>
         :root {
-            --road-contrast: 130%;
-            --road-brightness: 95%;
+            --road-contrast: 100%;
+            --road-brightness: 100%;
             --road-grayscale: 100%;
+            --map-tile-opacity: 1;
+            --print-page-size: A3 landscape;
         }
 
         html, body {
@@ -51,13 +53,14 @@
             background: #ffffff;
         }
 
-        /* Apply filters only to map tiles so GN/PHMM lines & icons remain crisp */
+        /* Apply filters & opacity ONLY to raster tiles so vector roads, GN/PHMM lines & icons stay crisp */
         .leaflet-tile-pane {
             filter: grayscale(var(--road-grayscale)) contrast(var(--road-contrast)) brightness(var(--road-brightness));
-            transition: filter 0.15s ease;
+            opacity: var(--map-tile-opacity);
+            transition: filter 0.15s ease, opacity 0.15s ease;
         }
 
-        /* Sidebar always stays above print frame */
+        /* Sidebar always above map and print frame */
         #sidebar {
             z-index: 2000 !important;
         }
@@ -69,20 +72,20 @@
         #print-frame {
             z-index: 500 !important;
             pointer-events: none;
-            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.35);
-            border: 2px dashed #1e293b;
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.32);
+            border: 2px dashed #0f172a;
             transition: all 0.2s ease;
         }
         #print-frame-label {
             z-index: 501 !important;
-            background-color: #1e293b !important;
+            background-color: #0f172a !important;
             color: #ffffff;
-            top: 10px;
+            top: 8px;
             left: 50%;
             transform: translateX(-50%);
         }
 
-        /* Fixed North Arrow */
+        /* Permanent Crisp North Arrow */
         #north-arrow-fixed {
             z-index: 600;
             print-color-adjust: exact;
@@ -94,7 +97,7 @@
             z-index: 1200;
         }
 
-        /* Custom Marker Badge */
+        /* Custom Coded Marker Badge */
         .phi-marker-badge {
             display: flex;
             align-items: center;
@@ -111,17 +114,16 @@
         }
 
         .gn-label-tooltip {
-            background: rgba(255, 255, 255, 0.92) !important;
+            background: rgba(255, 255, 255, 0.94) !important;
             border: 1.5px solid #0f172a !important;
             color: #0f172a !important;
             font-weight: 800 !important;
-            font-size: 11px !important;
+            font-size: 10.5px !important;
             padding: 1px 6px !important;
             border-radius: 4px !important;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
         }
 
-        /* Custom Scrollbar */
         .slim-scroll::-webkit-scrollbar {
             width: 5px;
         }
@@ -130,7 +132,7 @@
             border-radius: 9999px;
         }
 
-        /* Print Styles */
+        /* Exact Print / PDF Styles */
         @media print {
             @page {
                 size: var(--print-page-size, A3 landscape);
@@ -139,14 +141,19 @@
             #sidebar, #sidebar-backdrop, #mobile-menu-btn, #zoom-widget, #print-frame, #toast-container {
                 display: none !important;
             }
+            main {
+                padding-left: 0 !important;
+            }
             #map {
                 position: fixed !important;
                 inset: 0 !important;
                 width: 100vw !important;
                 height: 100vh !important;
+                background: #ffffff !important;
             }
             .leaflet-tile-pane {
                 filter: grayscale(var(--road-grayscale)) contrast(var(--road-contrast)) brightness(var(--road-brightness)) !important;
+                opacity: var(--map-tile-opacity) !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
@@ -155,6 +162,12 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 box-shadow: none !important;
+            }
+            #map-title-banner {
+                left: 50% !important;
+            }
+            #standard-legend-box {
+                left: 12px !important;
             }
         }
     </style>
@@ -171,7 +184,7 @@
     <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] hidden md:hidden"></div>
 
     <!-- Left Control Sidebar -->
-    <aside id="sidebar" class="fixed top-0 left-0 h-full w-[310px] max-w-[88vw] bg-white/95 backdrop-blur-md border-r border-slate-300 shadow-2xl flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-[315px] max-w-[90vw] bg-white/95 backdrop-blur-md border-r border-slate-300 shadow-2xl flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
         <!-- Header -->
         <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
             <div>
@@ -179,9 +192,9 @@
                     <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
                     <span>SL Area Map Studio</span>
                 </h1>
-                <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Manual Edition (A3 &amp; A4)</p>
+                <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Official Edition (A3 &amp; A4)</p>
             </div>
-            <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1">
+            <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
         </div>
@@ -189,7 +202,7 @@
         <!-- Scrollable Controls -->
         <div class="flex-1 overflow-y-auto slim-scroll p-3 space-y-3 text-slate-800">
 
-            <!-- 1. Map Title -->
+            <!-- Map Title -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
                 <label class="block text-[11px] font-bold text-slate-700 mb-1">
                     <i class="fa-solid fa-heading mr-1 text-slate-500"></i>வரைபடத் தலைப்பு (Map Title)
@@ -197,51 +210,76 @@
                 <input id="map-title-input" type="text" value="PHI Area Map - Atchuvely" oninput="updateMapTitle()" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-900">
             </section>
 
-            <!-- 2. Map Base Layer & Road Boldness -->
+            <!-- 1. Base Map Layers & Opacity -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                     <i class="fa-solid fa-layer-group text-slate-600"></i>
                     <span>1. வரைபட வகை (Base Map)</span>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
+                    <button id="btn-style-white" onclick="setCustomBaseLayer('white')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <i class="fa-regular fa-square"></i><span>Pure White</span>
+                    </button>
                     <button id="btn-style-blank" onclick="setCustomBaseLayer('blank')" class="py-1.5 px-2 bg-slate-900 text-white border border-slate-900 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                         <i class="fa-regular fa-map"></i><span>Blank (No Labels)</span>
                     </button>
+                    <button id="btn-style-blankcolor" onclick="setCustomBaseLayer('blankcolor')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-palette text-emerald-600"></i><span>Color (No Labels)</span>
+                    </button>
                     <button id="btn-style-black" onclick="setCustomBaseLayer('black')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-circle-half-stroke"></i><span>Black Roads</span>
+                        <i class="fa-solid fa-circle-half-stroke"></i><span>OSM B&amp;W</span>
                     </button>
                     <button id="btn-style-google" onclick="setCustomBaseLayer('google')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                         <i class="fa-solid fa-globe"></i><span>Google Roads</span>
                     </button>
                     <button id="btn-style-hybrid" onclick="setCustomBaseLayer('hybrid')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-satellite"></i><span>Satellite</span>
+                        <i class="fa-solid fa-satellite"></i><span>Google Hybrid</span>
                     </button>
                 </div>
 
-                <!-- Road Boldness / Contrast Slider -->
+                <!-- Map Opacity Slider (dim raster map to 10%-20% when viewing OSM Vector Roads) -->
                 <div class="pt-2 border-t border-slate-200 space-y-1.5">
-                    <div class="flex items-center justify-between text-[10px] font-bold text-slate-700">
-                        <span class="flex items-center gap-1">
-                            <i class="fa-solid fa-road text-slate-800"></i>
-                            <span>பாதை அடர்த்தி (Road Boldness)</span>
-                        </span>
-                        <button type="button" onclick="resetRoadBoldness()" class="text-blue-600 hover:underline font-semibold">Reset</button>
-                    </div>
                     <div>
-                        <div class="flex justify-between text-[10px] text-slate-500">
-                            <span>Contrast (கருமை அடர்த்தி)</span>
-                            <span id="road-contrast-val">130%</span>
+                        <div class="flex justify-between text-[10px] font-bold text-slate-700">
+                            <span>பின்னணித் தெளிவு (Map Opacity)</span>
+                            <span id="map-opacity-val">100%</span>
                         </div>
-                        <input id="road-contrast-slider" type="range" min="100" max="300" step="10" value="130" oninput="updateRoadBoldness()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
-                    </div>
-                    <div>
-                        <div class="flex justify-between text-[10px] text-slate-500">
-                            <span>Brightness (பிரகாசம்)</span>
-                            <span id="road-brightness-val">95%</span>
-                        </div>
-                        <input id="road-brightness-slider" type="range" min="70" max="120" step="2" value="95" oninput="updateRoadBoldness()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
+                        <input id="map-opacity-slider" type="range" min="0" max="100" step="5" value="100" oninput="updateMapOpacity()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
                     </div>
                 </div>
+            </section>
+
+            <!-- 2. Vector Roads Overlay (Overpass API) -->
+            <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
+                <div class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-route text-emerald-700"></i>
+                    <span>2. தெளிவான Vector பாதைகள் (OSM)</span>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button id="btn-load-osm-roads" onclick="loadOverpassRoads()" class="py-1.5 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <i class="fa-solid fa-cloud-arrow-down"></i><span>Load Clear Roads</span>
+                    </button>
+                    <button onclick="clearOverpassRoads()" class="py-1.5 px-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-bold">
+                        Clear Roads
+                    </button>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
+                        <span>Main Road Width (முக்கிய வீதி)</span>
+                        <span id="main-road-weight-val">3.0 px</span>
+                    </div>
+                    <input id="main-road-weight-slider" type="range" min="0.5" max="6" step="0.5" value="3" oninput="updateOverpassRoadWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
+                        <span>Sub-road Width (குறுக்குப் பாதை)</span>
+                        <span id="sub-road-weight-val">1.5 px</span>
+                    </div>
+                    <input id="sub-road-weight-slider" type="range" min="0.5" max="6" step="0.5" value="1.5" oninput="updateOverpassRoadWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
+                </div>
+                <p class="text-[9px] text-slate-500 leading-tight">
+                    Tip: Roads load ஆன பிறகு <b>Pure White</b> அல்லது <b>Map Opacity 15%</b> வைத்தால் இரட்டைக் கோடுகள் தெரியாது.
+                </p>
             </section>
 
             <!-- 3. GN Boundaries Upload & Mask -->
@@ -249,7 +287,7 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-draw-polygon text-slate-900"></i>
-                        <span>2. GN எல்லைகள் (JSON/GeoJSON)</span>
+                        <span>3. GN எல்லைகள் (JSON/GeoJSON)</span>
                     </span>
                     <button onclick="clearGNLayers()" class="text-[10px] text-rose-600 hover:underline font-bold">Clear</button>
                 </div>
@@ -265,16 +303,14 @@
                     <span>மாதிரி 3 GN எல்லைகள் (Atchuvely)</span>
                 </button>
 
-                <!-- Line Thickness Slider for GN Boundary -->
-                <div class="pt-1">
+                <div>
                     <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
-                        <span>GN கருப்புக் கோடு அளவு (Weight)</span>
+                        <span>GN கருப்புக் கோடு (Black Weight)</span>
                         <span id="gn-weight-val">3 px</span>
                     </div>
                     <input id="gn-weight-slider" type="range" min="1" max="10" step="0.5" value="3" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
                 </div>
 
-                <!-- Inverse Mask Control -->
                 <div class="flex items-center justify-between pt-1 border-t border-slate-200">
                     <span class="text-[10px] font-bold text-slate-600">வெளிப் பகுதி மறைப்பு (Mask):</span>
                     <select id="mask-mode-select" onchange="updateInverseMask()" class="text-[10px] font-bold bg-white border border-slate-300 rounded-md px-1.5 py-1">
@@ -284,20 +320,14 @@
                     </select>
                 </div>
 
-                <!-- Loaded GN List -->
-                <div id="gn-list" class="space-y-1 max-h-28 overflow-y-auto slim-scroll"></div>
-
-                <button onclick="mergeAndDownloadGeoJSON()" class="w-full py-1.5 px-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
-                    <i class="fa-solid fa-file-export"></i>
-                    <span>Merge &amp; Download GeoJSON</span>
-                </button>
+                <div id="gn-list" class="space-y-1 max-h-24 overflow-y-auto slim-scroll"></div>
             </section>
 
             <!-- 4. PHMM Green Interrupted Line -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                    <span class="inline-block w-3 h-0 border-t-2 border-dashed border-emerald-700"></span>
-                    <span>3. PHMM எல்லை (பச்சைக் கோடு)</span>
+                    <span class="inline-block w-3.5 h-0 border-t-2 border-dashed border-emerald-700"></span>
+                    <span>4. PHMM எல்லை (பச்சைக் கோடு)</span>
                 </div>
 
                 <label class="flex items-center gap-2 text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1.5 cursor-pointer">
@@ -307,7 +337,7 @@
 
                 <div>
                     <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
-                        <span>PHMM பச்சைக் கோடு அளவு (Weight)</span>
+                        <span>PHMM பச்சைக் கோடு (Green Weight)</span>
                         <span id="phmm-weight-val">2.5 px</span>
                     </div>
                     <input id="phmm-weight-slider" type="range" min="1" max="10" step="0.5" value="2.5" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-700">
@@ -320,11 +350,11 @@
                 </div>
             </section>
 
-            <!-- 5. Standard Coded Markers (GPS / Manual Lat-Lng / Tap) -->
+            <!-- 5. Pinning & Places Management -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                     <i class="fa-solid fa-location-dot text-rose-600"></i>
-                    <span>4. முக்கிய இடங்கள் (Manual Pinning)</span>
+                    <span>5. முக்கிய இடங்கள் (Pinning)</span>
                 </div>
 
                 <select id="marker-type-select" class="w-full px-2 py-1.5 text-[11px] font-bold bg-white border border-slate-300 rounded-lg">
@@ -334,30 +364,28 @@
                     <option value="C">C — Clinic (இளம் சிவப்பு)</option>
                     <option value="GOV">GOV — Govt Institution (ஊதா)</option>
                     <option value="PVT">PVT — Private Institution (சாம்பல்)</option>
-                    <option value="REL">REL — Religious Place (மஞ்சள்/செம்மஞ்சள்)</option>
+                    <option value="REL">REL — Religious Place (செம்மஞ்சள்)</option>
                     <option value="IRR">IRR — Irrigation Scheme (நீலப்பச்சை)</option>
                     <option value="IMP">IMP — Other Important Place (கருப்பு)</option>
                 </select>
 
-                <input id="marker-label-input" type="text" placeholder="இடத்தின் பெயர் (எ.கா: Atchuvely Hospital)" class="w-full px-2.5 py-1.5 text-[11px] bg-white border border-slate-300 rounded-lg">
+                <input id="marker-label-input" type="text" placeholder="இடத்தின் பெயர் (Optional custom label)" class="w-full px-2.5 py-1.5 text-[11px] bg-white border border-slate-300 rounded-lg">
 
                 <div class="grid grid-cols-2 gap-1.5">
                     <button id="btn-tap-pin" onclick="toggleTapPinMode()" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-hand-pointer"></i><span>Tap Map</span>
+                        <i class="fa-solid fa-hand-pointer"></i><span>Tap to Pin</span>
                     </button>
                     <button onclick="pinMyGPS()" class="py-1.5 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
-                        <i class="fa-solid fa-crosshairs"></i><span>My GPS</span>
+                        <i class="fa-solid fa-crosshairs"></i><span>Live GPS</span>
                     </button>
                 </div>
 
-                <!-- Manual Lat/Lng Entry -->
                 <div class="flex gap-1">
                     <input id="manual-lat-input" type="text" placeholder="Lat (9.7445)" class="w-1/2 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg">
                     <input id="manual-lng-input" type="text" placeholder="Lng (80.0682)" class="w-1/2 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg">
                     <button onclick="addManualLatLngPin()" class="px-2 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Add</button>
                 </div>
 
-                <!-- Saved Places List -->
                 <div id="saved-markers-list" class="space-y-1 max-h-28 overflow-y-auto slim-scroll"></div>
             </section>
 
@@ -366,12 +394,18 @@
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                         <i class="fa-solid fa-print text-slate-800"></i>
-                        <span>5. A3 / A4 Export</span>
+                        <span>6. A3 / A4 Export</span>
                     </span>
-                    <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
-                        <input id="show-frame-toggle" type="checkbox" onchange="updatePrintFrame()" class="accent-slate-900">
-                        <span>Frame</span>
-                    </label>
+                    <div class="flex items-center gap-2">
+                        <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
+                            <input id="show-legend-toggle" type="checkbox" checked onchange="toggleLegendVisibility()" class="accent-slate-900">
+                            <span>Legend</span>
+                        </label>
+                        <label class="flex items-center gap-1 text-[10px] font-bold text-slate-600 cursor-pointer">
+                            <input id="show-frame-toggle" type="checkbox" onchange="updatePrintFrame()" class="accent-slate-900">
+                            <span>Frame</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-1.5">
@@ -396,15 +430,15 @@
     </aside>
 
     <!-- Main Map Container -->
-    <main class="relative md:pl-[310px] w-full h-full">
+    <main class="relative md:pl-[315px] w-full h-full">
         <div id="map"></div>
 
-        <!-- Map Title Banner -->
-        <div id="map-title-banner" class="fixed top-3 left-1/2 md:left-[calc(50%+155px)] -translate-x-1/2 z-[600] bg-white/95 border-2 border-slate-900 px-4 py-1.5 rounded-lg shadow-md pointer-events-none">
+        <!-- Editable Map Title Header -->
+        <div id="map-title-banner" class="fixed top-3 left-1/2 md:left-[calc(50%+157px)] -translate-x-1/2 z-[600] bg-white/95 border-2 border-slate-900 px-4 py-1.5 rounded-lg shadow-md pointer-events-none">
             <h2 id="map-title-display" class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-wide whitespace-nowrap">PHI Area Map - Atchuvely</h2>
         </div>
 
-        <!-- Fixed North Arrow (always visible on screen, Print & PNG) -->
+        <!-- Permanent Crisp SVG North Direction Arrow (N ↑) -->
         <div id="north-arrow-fixed" class="fixed top-3 right-3 bg-white/95 border-2 border-slate-900 rounded-xl shadow-md px-2.5 py-1.5 flex flex-col items-center justify-center pointer-events-none select-none">
             <span class="text-xs font-extrabold text-slate-900 leading-none mb-0.5 tracking-widest">N</span>
             <svg width="24" height="30" viewBox="0 0 26 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="North Arrow">
@@ -414,18 +448,22 @@
             </svg>
         </div>
 
-        <!-- Standard Legend Box -->
-        <div id="standard-legend-box" class="fixed bottom-3 left-3 md:left-[322px] z-[600] bg-white/95 border-2 border-slate-900 rounded-xl shadow-md p-2 text-[9px] text-slate-900 max-w-[230px] pointer-events-none hidden sm:flex flex-col gap-1">
-            <div class="font-extrabold text-[10px] border-b border-slate-300 pb-0.5 mb-0.5 uppercase tracking-wide">Standard Legend</div>
-            <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-semibold">
+        <!-- Standard PHI Manual Legend Box -->
+        <div id="standard-legend-box" class="fixed bottom-3 left-3 md:left-[327px] z-[600] bg-white/95 border-2 border-slate-900 rounded-xl shadow-md p-2 text-[9px] text-slate-900 max-w-[260px] pointer-events-none flex flex-col gap-1">
+            <div class="font-extrabold text-[10px] border-b border-slate-300 pb-0.5 mb-0.5 uppercase tracking-wide">Standard PHI Legend</div>
+            <div class="grid grid-cols-2 gap-x-2.5 gap-y-0.5 font-semibold">
                 <div class="flex items-center gap-1"><span class="w-4 border-t-2 border-slate-900"></span>GN Boundary</div>
                 <div class="flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-emerald-700"></span>PHMM Area</div>
+                <div class="flex items-center gap-1"><span class="w-4 border-t-[3px] border-slate-900"></span>Highway / Main</div>
+                <div class="flex items-center gap-1"><span class="w-4 border-t border-slate-900"></span>Sub-road</div>
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span>PHI Office</div>
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block"></span>PHMM Office</div>
-                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>Hospital</div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-600 inline-block"></span>Hospital / HC</div>
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-pink-600 inline-block"></span>Clinic</div>
-                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-700 inline-block"></span>Govt Inst.</div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-700 inline-block"></span>Gov Inst.</div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>Private Inst.</div>
                 <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>Religious</div>
+                <div class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-600 inline-block"></span>Irrigation/Other</div>
             </div>
         </div>
 
@@ -438,18 +476,18 @@
         <div id="zoom-widget" class="fixed bottom-4 right-4 flex items-center gap-1.5">
             <div id="zoom-popover" class="hidden bg-white/95 border border-slate-300 rounded-full shadow-xl px-2.5 py-1.5 flex items-center gap-2">
                 <button onclick="map.zoomOut(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">-</button>
-                <input id="zoom-slider" type="range" min="1" max="20" step="0.5" value="13" oninput="map.setZoom(parseFloat(this.value))" class="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
+                <input id="zoom-slider" type="range" min="1" max="20" step="0.5" value="13.5" oninput="map.setZoom(parseFloat(this.value))" class="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
                 <button onclick="map.zoomIn(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">+</button>
                 <button onclick="fitAllGN()" class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Fit</button>
             </div>
             <button id="zoom-pill-btn" onclick="toggleZoomPopover()" class="bg-slate-900 text-white px-3 py-1.5 rounded-full shadow-xl text-xs font-extrabold tracking-wide flex items-center gap-1 hover:bg-slate-800">
                 <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
-                <span id="zoom-level-text">13.0x</span>
+                <span id="zoom-level-text">13.5x</span>
             </button>
         </div>
     </main>
 
-    <!-- Toast Notifications -->
+    <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[3000] space-y-1 pointer-events-none"></div>
 
     <script>
@@ -458,7 +496,7 @@
             proj4.defs("EPSG:5235", "+proj=tmerc +lat_0=7.000471527777778 +lon_0=80.77171308333333 +k=0.9999238418 +x_0=500000 +y_0=500000 +ellps=evrst30 +towgs84=-0.293,766.95,87.713,-0.195704,-1.695068,-3.473016,-0.039338 +units=m +no_defs");
         }
 
-        // 2. Initialize Leaflet Map centered on Atchuvely, Jaffna
+        // 2. Initialize Leaflet Map
         const map = L.map('map', {
             center: [9.7445, 80.0682],
             zoom: 13.5,
@@ -467,12 +505,16 @@
             zoomControl: false
         });
 
-        // Base Tile Layers (No API Key Required)
+        // Base Tile Layers (NO CARTO API KEY REQUIRED)
         const tileLayers = {
+            white: null, // Pure white canvas (no raster tiles)
             blank: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 16, crossOrigin: true, attribution: 'Tiles &copy; Esri'
             }),
-            black: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            blankcolor: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19, crossOrigin: true, attribution: 'Tiles &copy; Esri'
+            }),
+            black: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19, crossOrigin: true, attribution: '&copy; OpenStreetMap'
             }),
             google: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
@@ -486,42 +528,111 @@
         let activeBaseLayer = tileLayers.blank.addTo(map);
 
         function setCustomBaseLayer(style) {
-            if (activeBaseLayer) map.removeLayer(activeBaseLayer);
-            activeBaseLayer = tileLayers[style] || tileLayers.blank;
-            activeBaseLayer.addTo(map);
+            if (activeBaseLayer) {
+                map.removeLayer(activeBaseLayer);
+                activeBaseLayer = null;
+            }
+            if (style !== 'white' && tileLayers[style]) {
+                activeBaseLayer = tileLayers[style].addTo(map);
+            }
 
-            // Toggle grayscale filter for Blank & Black modes
+            // Grayscale only for Blank & OSM B&W
             const gray = (style === 'blank' || style === 'black') ? '100%' : '0%';
             document.documentElement.style.setProperty('--road-grayscale', gray);
 
-            // Update button styling
-            ['blank', 'black', 'google', 'hybrid'].forEach(k => {
+            // Update button active states
+            ['white', 'blank', 'blankcolor', 'black', 'google', 'hybrid'].forEach(k => {
                 const btn = document.getElementById('btn-style-' + k);
                 if (!btn) return;
-                if (k === style) {
-                    btn.className = 'py-1.5 px-2 bg-slate-900 text-white border border-slate-900 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1';
-                } else {
-                    btn.className = 'py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1';
-                }
+                btn.className = (k === style)
+                    ? 'py-1.5 px-2 bg-slate-900 text-white border border-slate-900 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1'
+                    : 'py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1';
             });
         }
 
-        // Road Boldness Sliders
-        function updateRoadBoldness() {
-            const c = document.getElementById('road-contrast-slider')?.value || 130;
-            const b = document.getElementById('road-brightness-slider')?.value || 95;
-            document.documentElement.style.setProperty('--road-contrast', c + '%');
-            document.documentElement.style.setProperty('--road-brightness', b + '%');
-            document.getElementById('road-contrast-val').textContent = c + '%';
-            document.getElementById('road-brightness-val').textContent = b + '%';
-        }
-        function resetRoadBoldness() {
-            document.getElementById('road-contrast-slider').value = 100;
-            document.getElementById('road-brightness-slider').value = 100;
-            updateRoadBoldness();
+        function updateMapOpacity() {
+            const val = document.getElementById('map-opacity-slider').value;
+            document.getElementById('map-opacity-val').textContent = val + '%';
+            document.documentElement.style.setProperty('--map-tile-opacity', (val / 100).toString());
         }
 
-        // Compact Zoom Widget
+        // 3. Vector Roads Overlay (Overpass API)
+        let osmRoadsLayer = null;
+        let osmRoadRawData = null;
+
+        function isMainRoad(hw) {
+            return ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'].includes(hw);
+        }
+
+        function renderOverpassRoads() {
+            if (osmRoadsLayer) { map.removeLayer(osmRoadsLayer); osmRoadsLayer = null; }
+            if (!osmRoadRawData || !osmRoadRawData.elements) return;
+
+            const mainW = parseFloat(document.getElementById('main-road-weight-slider').value) || 3;
+            const subW = parseFloat(document.getElementById('sub-road-weight-slider').value) || 1.5;
+            const group = L.layerGroup();
+
+            osmRoadRawData.elements.forEach(el => {
+                if (el.type === 'way' && Array.isArray(el.geometry) && el.geometry.length > 1) {
+                    const latlngs = el.geometry.map(pt => [pt.lat, pt.lon]);
+                    const hw = el.tags?.highway || 'residential';
+                    L.polyline(latlngs, {
+                        color: '#000000',
+                        weight: isMainRoad(hw) ? mainW : subW,
+                        opacity: 1,
+                        lineCap: 'round',
+                        lineJoin: 'round',
+                        interactive: false
+                    }).addTo(group);
+                }
+            });
+
+            osmRoadsLayer = group.addTo(map);
+            // Keep GN boundaries & PHMM lines above vector roads
+            gnItems.forEach(i => {
+                if (i.layer.bringToFront) i.layer.bringToFront();
+                if (map.hasLayer(i.phmmOverlay) && i.phmmOverlay.bringToFront) i.phmmOverlay.bringToFront();
+            });
+        }
+
+        async function loadOverpassRoads() {
+            const btn = document.getElementById('btn-load-osm-roads');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Loading...</span>';
+            try {
+                let bounds = map.getBounds();
+                if (gnItems.length > 0) {
+                    bounds = L.featureGroup(gnItems.map(i => i.layer)).getBounds().pad(0.05);
+                }
+                const bbox = `${bounds.getSouth()},${bounds.getWest()},${bounds.getNorth()},${bounds.getEast()}`;
+                const query = `[out:json][timeout:25];way["highway"~"motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|track|living_street|path"](${bbox});out geom;`;
+                const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(query));
+                if (!res.ok) throw new Error('Overpass API error');
+                osmRoadRawData = await res.json();
+                renderOverpassRoads();
+                showToast(`Loaded ${osmRoadRawData.elements.length} clear vector roads!`, 'success');
+            } catch (err) {
+                showToast('Road loading failed. Zoom in closer & retry.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-down"></i><span>Load Clear Roads</span>';
+            }
+        }
+
+        function updateOverpassRoadWeights() {
+            const mW = parseFloat(document.getElementById('main-road-weight-slider').value).toFixed(1);
+            const sW = parseFloat(document.getElementById('sub-road-weight-slider').value).toFixed(1);
+            document.getElementById('main-road-weight-val').textContent = mW + ' px';
+            document.getElementById('sub-road-weight-val').textContent = sW + ' px';
+            renderOverpassRoads();
+        }
+
+        function clearOverpassRoads() {
+            if (osmRoadsLayer) { map.removeLayer(osmRoadsLayer); osmRoadsLayer = null; }
+            osmRoadRawData = null;
+        }
+
+        // Zoom Pill Controls
         function toggleZoomPopover() {
             document.getElementById('zoom-popover').classList.toggle('hidden');
         }
@@ -530,16 +641,12 @@
             document.getElementById('zoom-level-text').textContent = z.toFixed(1) + 'x';
             document.getElementById('zoom-slider').value = z;
         });
-        map.on('click', () => {
-            document.getElementById('zoom-popover').classList.add('hidden');
-        });
 
         // Mobile Sidebar Toggle
         function toggleSidebar() {
             const sb = document.getElementById('sidebar');
             const bd = document.getElementById('sidebar-backdrop');
-            const isHidden = sb.classList.contains('-translate-x-full');
-            if (isHidden) {
+            if (sb.classList.contains('-translate-x-full')) {
                 sb.classList.remove('-translate-x-full');
                 bd.classList.remove('hidden');
             } else {
@@ -553,6 +660,12 @@
             document.getElementById('map-title-display').textContent = val || 'PHI Area Map';
         }
 
+        function toggleLegendVisibility() {
+            const show = document.getElementById('show-legend-toggle').checked;
+            const box = document.getElementById('standard-legend-box');
+            box.style.display = show ? 'flex' : 'none';
+        }
+
         function showToast(msg, type = 'info') {
             const box = document.getElementById('toast-container');
             const el = document.createElement('div');
@@ -563,8 +676,8 @@
             setTimeout(() => el.remove(), 2600);
         }
 
-        // 3. GN Boundaries Management
-        let gnItems = []; // { id, name, geojson, layer, phmmOverlay }
+        // 4. GN & PHMM Boundaries
+        let gnItems = [];
         let maskLayer = null;
 
         function convertCoordIfSLD99(coord) {
@@ -629,7 +742,6 @@
             const layer = L.geoJSON(geojson, {
                 style: { color: '#000000', weight: gnW, fillOpacity: 0.02, fillColor: '#000000' }
             }).addTo(map);
-
             layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'gn-label-tooltip' });
 
             const phmmOverlay = L.geoJSON(geojson, {
@@ -730,18 +842,6 @@
             }).addTo(map);
         }
 
-        function mergeAndDownloadGeoJSON() {
-            if (gnItems.length === 0) return showToast('Upload GN boundaries first', 'error');
-            const features = [];
-            gnItems.forEach(item => features.push(...item.geojson.features));
-            const blob = new Blob([JSON.stringify({ type: 'FeatureCollection', features }, null, 2)], { type: 'application/json' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = 'merged_GN_boundaries.geojson';
-            a.click();
-            showToast('Merged GeoJSON downloaded', 'success');
-        }
-
         function loadSampleGN() {
             clearGNLayers();
             const samples = [
@@ -757,7 +857,7 @@
             });
         }
 
-        // 4. PHMM Green Dashed Line Drawing
+        // Manual PHMM Line Drawing
         let isDrawingPHMM = false;
         let currentPHMMPoints = [];
         let tempPHMMLine = null;
@@ -777,10 +877,7 @@
             }
         }
         function finishPHMMLine() {
-            if (tempPHMMLine) {
-                drawnPHMMLines.push(tempPHMMLine);
-                tempPHMMLine = null;
-            }
+            if (tempPHMMLine) { drawnPHMMLines.push(tempPHMMLine); tempPHMMLine = null; }
             currentPHMMPoints = [];
             isDrawingPHMM = false;
             document.getElementById('btn-draw-phmm').classList.remove('bg-emerald-700', 'text-white');
@@ -792,13 +889,13 @@
             currentPHMMPoints = [];
         }
 
-        // 5. Standard Coded Markers (Tap / GPS / Manual Lat-Lng)
+        // 5. Pinning & Places Management
         const MARKER_META = {
             PHI: { color: '#1d4ed8', label: 'PHI Office' },
             PHM: { color: '#15803d', label: 'PHMM Office' },
             H:   { color: '#dc2626', label: 'Hospital' },
             C:   { color: '#db2777', label: 'Clinic' },
-            GOV: { color: '#7e22ce', label: 'Govt Inst.' },
+            GOV: { color: '#7e22ce', label: 'Gov Inst.' },
             PVT: { color: '#475569', label: 'Private Inst.' },
             REL: { color: '#d97706', label: 'Religious' },
             IRR: { color: '#0284c7', label: 'Irrigation' },
@@ -823,6 +920,7 @@
         }
 
         map.on('click', (e) => {
+            document.getElementById('zoom-popover').classList.add('hidden');
             if (isDrawingPHMM) {
                 currentPHMMPoints.push(e.latlng);
                 const w = parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5;
@@ -832,7 +930,7 @@
             }
             if (isTapPinMode) {
                 const code = document.getElementById('marker-type-select').value;
-                const name = document.getElementById('marker-label-input').value.trim() || MARKER_META[code].label;
+                const name = document.getElementById('marker-label-input').value.trim();
                 addSavedMarker(code, name, e.latlng.lat, e.latlng.lng);
             }
         });
@@ -843,7 +941,7 @@
             navigator.geolocation.getCurrentPosition(pos => {
                 const { latitude, longitude } = pos.coords;
                 const code = document.getElementById('marker-type-select').value;
-                const name = document.getElementById('marker-label-input').value.trim() || MARKER_META[code].label;
+                const name = document.getElementById('marker-label-input').value.trim();
                 addSavedMarker(code, name, latitude, longitude);
                 map.setView([latitude, longitude], 16);
                 showToast('Pinned at GPS location!', 'success');
@@ -862,14 +960,15 @@
             const lng = parseFloat(lngStr);
             if (isNaN(lat) || isNaN(lng)) return showToast('Enter valid Lat & Lng', 'error');
             const code = document.getElementById('marker-type-select').value;
-            const name = document.getElementById('marker-label-input').value.trim() || MARKER_META[code].label;
+            const name = document.getElementById('marker-label-input').value.trim();
             addSavedMarker(code, name, lat, lng);
             map.setView([lat, lng], 16);
         }
 
-        function addSavedMarker(code, name, lat, lng, skipSave = false) {
+        function addSavedMarker(code, customName, lat, lng, skipSave = false) {
             const id = Date.now() + Math.floor(Math.random() * 1000);
             const meta = MARKER_META[code] || MARKER_META.IMP;
+            const displayName = customName || meta.label;
             const icon = L.divIcon({
                 className: '',
                 html: `<div class="phi-marker-badge" style="background:${meta.color};width:26px;height:26px;">${code}</div>`,
@@ -877,19 +976,21 @@
                 iconAnchor: [13, 13]
             });
             const m = L.marker([lat, lng], { icon }).addTo(map)
-                .bindPopup(`<b>${name}</b> (${code})<br><span class="text-[10px]">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`);
-            if (name) m.bindTooltip(name, { direction: 'top', offset: [0, -12], permanent: true, className: 'gn-label-tooltip' });
+                .bindPopup(`<b>${displayName}</b> (${code})<br><span class="text-[10px]">${lat.toFixed(5)}, ${lng.toFixed(5)}</span>`);
+            if (customName) {
+                m.bindTooltip(customName, { direction: 'top', offset: [0, -12], permanent: true, className: 'gn-label-tooltip' });
+            }
 
-            savedMarkers.push({ id, code, name, lat, lng });
+            savedMarkers.push({ id, code, name: customName, lat, lng });
             leafletMarkerMap[id] = m;
-            if (!skipSave) localStorage.setItem('sl_phi_markers_v1', JSON.stringify(savedMarkers));
+            if (!skipSave) localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers));
             renderSavedMarkersList();
         }
 
         function deleteSavedMarker(id) {
             if (leafletMarkerMap[id]) { map.removeLayer(leafletMarkerMap[id]); delete leafletMarkerMap[id]; }
             savedMarkers = savedMarkers.filter(m => m.id !== id);
-            localStorage.setItem('sl_phi_markers_v1', JSON.stringify(savedMarkers));
+            localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers));
             renderSavedMarkersList();
         }
 
@@ -899,20 +1000,19 @@
                 <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10px]">
                     <button onclick="map.setView([${m.lat},${m.lng}], 16)" class="flex items-center gap-1.5 font-bold text-slate-800 truncate">
                         <span class="px-1 rounded text-white text-[9px]" style="background:${MARKER_META[m.code]?.color || '#000'}">${m.code}</span>
-                        <span class="truncate">${m.name}</span>
+                        <span class="truncate">${m.name || MARKER_META[m.code]?.label}</span>
                     </button>
                     <button onclick="deleteSavedMarker(${m.id})" class="text-slate-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
         }
 
-        // Load saved markers on startup
         try {
-            const raw = JSON.parse(localStorage.getItem('sl_phi_markers_v1') || '[]');
+            const raw = JSON.parse(localStorage.getItem('sl_phi_markers_v2') || '[]');
             raw.forEach(m => addSavedMarker(m.code, m.name, m.lat, m.lng, true));
         } catch (e) {}
 
-        // 6. A3 / A4 Paper Size & Export
+        // 6. A3 / A4 Paper Size, Print & Exact-Crop PNG Export
         let paperSize = 'A3';
         let paperOrient = 'landscape';
 
@@ -960,17 +1060,23 @@
         }
 
         async function exportPaperPNG() {
-            showToast('Generating PNG... please wait');
+            showToast('Generating high-resolution PNG...');
             try {
-                const mapEl = document.getElementById('map');
-                const canvas = await html2canvas(mapEl, { useCORS: true, allowTaint: false, scale: 2, backgroundColor: '#ffffff' });
+                const target = document.querySelector('main');
+                const canvas = await html2canvas(target, {
+                    useCORS: true,
+                    allowTaint: false,
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    ignoreElements: (el) => el.id === 'zoom-widget' || el.id === 'print-frame'
+                });
                 const a = document.createElement('a');
                 a.href = canvas.toDataURL('image/png');
                 a.download = `SL_Area_Map_${paperSize}_${paperOrient}.png`;
                 a.click();
                 showToast('PNG downloaded!', 'success');
             } catch (err) {
-                showToast('Use Print/PDF for best vector quality', 'error');
+                showToast('Use Print/PDF for sharpest vector export', 'error');
             }
         }
     </script>
