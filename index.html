@@ -23,17 +23,17 @@
     <!-- Leaflet.GridLayer.GoogleMutant (For Google Roads No Labels API) -->
     <script src="https://unpkg.com/leaflet.gridlayer.googlemutant@latest/dist/Leaflet.GoogleMutant.js"></script>
 
-    <!-- Turf.js v7 (For PHMM Inward Offset Buffer & Fallback Line Deduplication) -->
+    <!-- Turf.js (For Inward PHMM Offset Buffer & Geometry Cleanup) -->
     <script src="https://unpkg.com/@turf/turf@7/turf.min.js"></script>
 
-    <!-- TopoJSON Server & Client v3 (For Exact Single-Stroke Shared Boundary Mesh) -->
-    <script src="https://unpkg.com/topojson-server@3"></script>
-    <script src="https://unpkg.com/topojson-client@3"></script>
+    <!-- TopoJSON Server & Client (For Exact Single-Stroke Shared Boundary Mesh) -->
+    <script src="https://unpkg.com/topojson-server@3/dist/topojson-server.min.js"></script>
+    <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
 
     <!-- Proj4js for Sri Lanka SLD99 (EPSG:5235) -> WGS84 auto-conversion -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.2/proj4.js"></script>
 
-    <!-- html2canvas for A3/A4 PNG Export -->
+    <!-- html2canvas for High-DPI A3/A4 PNG Export -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
@@ -134,6 +134,59 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15) !important;
         }
 
+        /* Draggable GN Division Indicator Labels */
+        .gn-draggable-label {
+            display: inline-block;
+            white-space: nowrap;
+            font-family: 'Inter', 'Noto Sans Tamil', sans-serif;
+            font-weight: 800;
+            cursor: grab;
+            user-select: none;
+            transform: translate(-50%, -50%);
+            transition: box-shadow 0.12s ease;
+        }
+        .gn-draggable-label:active {
+            cursor: grabbing;
+        }
+        .gn-label-boxed {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid #0f172a;
+            color: #0f172a;
+            padding: 2px 7px;
+            border-radius: 5px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+        }
+        .gn-label-plain {
+            background: transparent;
+            border: none;
+            color: #0f172a;
+            padding: 0 2px;
+            text-shadow: -1.5px -1.5px 0 #ffffff, 1.5px -1.5px 0 #ffffff, -1.5px 1.5px 0 #ffffff, 1.5px 1.5px 0 #ffffff, 0 0 4px #ffffff;
+        }
+        .gn-label-dark {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid #ffffff;
+            color: #ffffff;
+            padding: 2px 8px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Master Hide All UI Mode */
+        body.ui-hidden #sidebar,
+        body.ui-hidden #sidebar-backdrop,
+        body.ui-hidden #mobile-menu-btn,
+        body.ui-hidden #map-title-banner,
+        body.ui-hidden #north-arrow-fixed,
+        body.ui-hidden #standard-legend-box,
+        body.ui-hidden #zoom-widget,
+        body.ui-hidden #print-frame {
+            display: none !important;
+        }
+        body.ui-hidden main {
+            padding-left: 0 !important;
+        }
+
         .slim-scroll::-webkit-scrollbar {
             width: 5px;
         }
@@ -142,11 +195,11 @@
             border-radius: 9999px;
         }
 
-        /* Exact Print / PDF Styles */
+        /* Exact Print / PDF Styles with 5mm Narrow Margin Outer Frame */
         @media print {
             @page {
                 size: var(--print-page-size, A3 landscape);
-                margin: 4mm;
+                margin: 5mm;
             }
             html, body {
                 width: 100% !important;
@@ -156,16 +209,22 @@
                 overflow: hidden !important;
                 background: #ffffff !important;
             }
-            #sidebar, #sidebar-backdrop, #mobile-menu-btn, #zoom-widget, #print-frame, #toast-container {
+            #sidebar, #sidebar-backdrop, #mobile-menu-btn, #zoom-widget, #print-frame, #toast-container, #toggle-all-ui-btn {
                 display: none !important;
             }
             main {
                 position: fixed !important;
                 inset: 0 !important;
-                width: 100vw !important;
-                height: 100vh !important;
+                width: 100% !important;
+                height: 100% !important;
                 padding: 0 !important;
                 margin: 0 !important;
+                border: 1.5px solid #0f172a !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
             }
             #map {
                 position: absolute !important;
@@ -191,26 +250,43 @@
                 top: 10px !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
-                max-width: 70vw !important;
+                max-width: 68vw !important;
                 margin: 0 !important;
+                z-index: 900 !important;
             }
             #north-arrow-fixed {
                 position: fixed !important;
                 top: 10px !important;
                 right: 12px !important;
+                z-index: 900 !important;
             }
             #standard-legend-box {
                 position: fixed !important;
                 bottom: 12px !important;
                 left: 12px !important;
                 transform: none !important;
-                max-width: 240px !important;
+                max-width: 245px !important;
                 overflow: visible !important;
+                z-index: 900 !important;
+            }
+            .gn-draggable-label {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                cursor: default !important;
+            }
+            .gn-label-boxed, .gn-label-dark {
+                box-shadow: none !important;
             }
         }
     </style>
 </head>
 <body class="relative w-full h-full select-none">
+
+    <!-- Floating Master Hide All / Show UI Toggle Button -->
+    <button id="toggle-all-ui-btn" onclick="toggleAllUI()" class="fixed top-3 right-20 z-[2200] bg-slate-900/90 hover:bg-slate-900 text-white px-2.5 py-1.5 rounded-xl shadow-lg flex items-center gap-1.5 text-[10px] font-bold border border-white/20" title="Hide / Show All UI">
+        <i id="toggle-all-ui-icon" class="fa-solid fa-eye-slash"></i>
+        <span id="toggle-all-ui-text">Hide All</span>
+    </button>
 
     <!-- Mobile Menu Toggle Button -->
     <button id="mobile-menu-btn" onclick="toggleSidebar()" class="fixed top-3 left-3 z-[2100] md:hidden bg-slate-900 text-white px-3 py-2 rounded-xl shadow-lg flex items-center gap-2 text-xs font-bold">
@@ -224,7 +300,7 @@
     <!-- Left Control Sidebar -->
     <aside id="sidebar" class="fixed top-0 left-0 h-full w-[315px] max-w-[90vw] bg-white/95 backdrop-blur-md border-r border-slate-300 shadow-2xl flex flex-col transform -translate-x-full md:translate-x-0 transition-transform duration-200">
         <!-- Header -->
-        <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between">
+        <div class="p-3.5 bg-slate-900 text-white flex items-center justify-between gap-2">
             <div>
                 <h1 class="text-sm font-extrabold tracking-tight flex items-center gap-2">
                     <i class="fa-solid fa-map-location-dot text-emerald-400"></i>
@@ -232,9 +308,14 @@
                 </h1>
                 <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Official Edition (A3 &amp; A4)</p>
             </div>
-            <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
+            <div class="flex items-center gap-1">
+                <button onclick="toggleAllUI()" class="px-2 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-[10px] font-bold flex items-center gap-1" title="Full Screen Clean Map">
+                    <i class="fa-solid fa-eye-slash"></i><span>Hide All</span>
+                </button>
+                <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
+                    <i class="fa-solid fa-xmark text-base"></i>
+                </button>
+            </div>
         </div>
 
         <!-- Scrollable Controls -->
@@ -278,19 +359,19 @@
                     </button>
                 </div>
 
-                <!-- Optional Google Maps API Key (Collapsible Hide/Show, saved securely in localStorage) -->
+                <!-- Collapsible Google Maps API Key Panel (Saved securely in localStorage) -->
                 <div class="pt-2 border-t border-slate-200 space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label class="text-[10px] font-bold text-slate-700 flex items-center gap-1">
                             <i class="fa-solid fa-key text-amber-600"></i>
                             <span>Google Maps API Key (Local Only)</span>
                         </label>
-                        <button type="button" onclick="toggleGmapsKeySection()" id="btn-toggle-gmaps-key" class="text-[9px] font-bold text-slate-600 hover:text-slate-900 bg-slate-200/80 hover:bg-slate-300/80 px-2 py-0.5 rounded-md flex items-center gap-1 transition">
-                            <i id="icon-toggle-gmaps-key" class="fa-regular fa-eye-slash"></i>
-                            <span id="text-toggle-gmaps-key">Hide</span>
+                        <button id="btn-toggle-apikey" type="button" onclick="toggleApiKeySection()" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center gap-1">
+                            <i id="apikey-toggle-icon" class="fa-solid fa-eye-slash"></i>
+                            <span id="apikey-toggle-text">Hide</span>
                         </button>
                     </div>
-                    <div id="gmaps-key-body" class="space-y-1.5">
+                    <div id="gmaps-api-panel" class="space-y-1.5">
                         <div class="flex gap-1">
                             <input id="gmaps-api-key-input" type="password" placeholder="Paste API Key..." class="flex-1 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600">
                             <button onclick="applyGoogleMapsApiKey()" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Apply Key</button>
@@ -347,7 +428,7 @@
                 </p>
             </section>
 
-            <!-- 3. GN Boundaries Upload & Mask -->
+            <!-- 3. GN Boundaries Upload, TopoJSON Mesh & Scale with Zoom -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
@@ -370,7 +451,12 @@
 
                 <label class="flex items-center gap-2 text-[10px] font-bold text-slate-800 bg-white border border-slate-200 rounded-lg px-2 py-1.5 cursor-pointer">
                     <input id="single-stroke-toggle" type="checkbox" checked onchange="restyleGNLayers()" class="accent-slate-900 w-3.5 h-3.5">
-                    <span>Single-Stroke (TopoJSON Mesh ஒற்றைக் கோடு)</span>
+                    <span>TopoJSON Single-Stroke (பொது எல்லை ஒற்றைக் கோடு)</span>
+                </label>
+
+                <label class="flex items-center gap-2 text-[10px] font-bold text-blue-900 bg-blue-50 border border-blue-200 rounded-lg px-2 py-1.5 cursor-pointer">
+                    <input id="scale-zoom-toggle" type="checkbox" checked onchange="applyZoomScaledWeights()" class="accent-blue-700 w-3.5 h-3.5">
+                    <span>Scale with Zoom (ஜூமுக்கு ஏற்ப உண்மையான அளவு)</span>
                 </label>
 
                 <div>
@@ -390,10 +476,38 @@
                     </select>
                 </div>
 
-                <div id="gn-list" class="space-y-1 max-h-24 overflow-y-auto slim-scroll"></div>
+                <!-- 4. GN Division Indicators / Labels Editor -->
+                <div class="pt-2 border-t border-slate-200 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-slate-800 flex items-center gap-1">
+                            <i class="fa-solid fa-tag text-blue-700"></i>
+                            <span>GN Division Labels (Drag on Map)</span>
+                        </span>
+                        <button onclick="resetGNLabels()" class="text-[9px] font-bold text-blue-700 hover:underline">Reset Labels</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <div>
+                            <div class="flex justify-between text-[9px] text-slate-600 font-semibold">
+                                <span>Font Size</span>
+                                <span id="gn-label-size-val">11px</span>
+                            </div>
+                            <input id="gn-label-size-slider" type="range" min="8" max="18" step="1" value="11" oninput="updateAllGNLabelStyles()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-[9px] text-slate-600 font-semibold">Label Style</label>
+                            <select id="gn-label-style-select" onchange="updateAllGNLabelStyles()" class="w-full text-[9px] font-bold bg-white border border-slate-300 rounded-md px-1 py-0.5">
+                                <option value="boxed">Boxed White</option>
+                                <option value="plain">Plain Text Bold</option>
+                                <option value="dark">Dark Badge</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="gn-list" class="space-y-1.5 max-h-36 overflow-y-auto slim-scroll"></div>
             </section>
 
-            <!-- 4. PHMM Green Interrupted Line -->
+            <!-- 5. PHMM Green Interrupted Line -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                     <span class="inline-block w-3.5 h-0 border-t-2 border-dashed border-emerald-700"></span>
@@ -406,19 +520,19 @@
                 </label>
 
                 <div>
+                    <div class="flex justify-between text-[10px] text-emerald-800 font-semibold">
+                        <span>இடைவெளி (PHMM Offset Gap)</span>
+                        <span id="phmm-offset-val">10 m</span>
+                    </div>
+                    <input id="phmm-offset-slider" type="range" min="0" max="30" step="1" value="10" oninput="updatePHMMOffset()" class="w-full h-1.5 bg-emerald-200 rounded-lg appearance-none cursor-pointer accent-emerald-700">
+                </div>
+
+                <div>
                     <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
                         <span>PHMM பச்சைக் கோடு (Green Weight)</span>
                         <span id="phmm-weight-val">2.5 px</span>
                     </div>
                     <input id="phmm-weight-slider" type="range" min="1" max="10" step="0.5" value="2.5" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-700">
-                </div>
-
-                <div>
-                    <div class="flex justify-between text-[10px] text-slate-600 font-semibold">
-                        <span>இடைவெளி (PHMM Offset Gap)</span>
-                        <span id="phmm-offset-val">10 m</span>
-                    </div>
-                    <input id="phmm-offset-slider" type="range" min="0" max="30" step="1" value="10" oninput="updateBoundaryWeights()" class="w-full h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-emerald-600">
                 </div>
 
                 <div class="grid grid-cols-3 gap-1">
@@ -428,7 +542,7 @@
                 </div>
             </section>
 
-            <!-- 5. Pinning & Places Management -->
+            <!-- 6. Pinning & Places Management -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
                     <i class="fa-solid fa-location-dot text-rose-600"></i>
@@ -467,7 +581,7 @@
                 <div id="saved-markers-list" class="space-y-1 max-h-28 overflow-y-auto slim-scroll"></div>
             </section>
 
-            <!-- 6. A3 / A4 Export & Print -->
+            <!-- 7. A3 / A4 Export & Print -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
@@ -526,9 +640,9 @@
             </svg>
         </div>
 
-        <!-- Standard PHI Manual Legend Box -->
+        <!-- Standard Legend Box -->
         <div id="standard-legend-box" class="fixed bottom-3 left-3 md:left-[327px] z-[600] bg-white/95 border-2 border-slate-900 rounded-xl shadow-md p-2 text-[9px] text-slate-900 max-w-[260px] pointer-events-none flex flex-col gap-1">
-            <div class="font-extrabold text-[10px] border-b border-slate-300 pb-0.5 mb-0.5 uppercase tracking-wide">Standard PHI Legend</div>
+            <div class="font-extrabold text-[10px] border-b border-slate-300 pb-0.5 mb-0.5 uppercase tracking-wider text-slate-900">STANDARD LEGEND</div>
             <div class="grid grid-cols-2 gap-x-2.5 gap-y-0.5 font-semibold">
                 <div class="flex items-center gap-1"><span class="w-4 border-t-2 border-slate-900"></span>GN Boundary</div>
                 <div class="flex items-center gap-1"><span class="w-4 border-t-2 border-dashed border-emerald-700"></span>PHMM Area</div>
@@ -575,15 +689,16 @@
         }
 
         // 2. Initialize Leaflet Map
+        const REF_ZOOM = 13.5;
         const map = L.map('map', {
             center: [9.7445, 80.0682],
-            zoom: 13.5,
+            zoom: REF_ZOOM,
             zoomSnap: 0.25,
             zoomDelta: 0.5,
             zoomControl: false
         });
 
-        // Base Tile Layers (NO CARTO API KEY REQUIRED)
+        // Base Tile Layers
         const tileLayers = {
             white: null,
             blank: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
@@ -619,19 +734,34 @@
             }
         })();
 
-        // Collapsible Hide / Show toggle for Google Maps API Key section
-        function toggleGmapsKeySection() {
-            const body = document.getElementById('gmaps-key-body');
-            const icon = document.getElementById('icon-toggle-gmaps-key');
-            const text = document.getElementById('text-toggle-gmaps-key');
-            const isHidden = body.classList.toggle('hidden');
-            if (isHidden) {
-                icon.className = 'fa-regular fa-eye';
-                text.textContent = 'Show';
+        // Collapsible Google Maps API Key panel toggle
+        function toggleApiKeySection() {
+            const panel = document.getElementById('gmaps-api-panel');
+            const icon = document.getElementById('apikey-toggle-icon');
+            const text = document.getElementById('apikey-toggle-text');
+            const hidden = panel.classList.toggle('hidden');
+            icon.className = hidden ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+            text.textContent = hidden ? 'Show' : 'Hide';
+        }
+
+        // Master Hide All / Show UI Toggle
+        function toggleAllUI() {
+            const hidden = document.body.classList.toggle('ui-hidden');
+            const icon = document.getElementById('toggle-all-ui-icon');
+            const text = document.getElementById('toggle-all-ui-text');
+            const btn = document.getElementById('toggle-all-ui-btn');
+            if (hidden) {
+                icon.className = 'fa-solid fa-eye';
+                text.textContent = 'Show UI';
+                btn.classList.remove('right-20');
+                btn.classList.add('right-3');
             } else {
-                icon.className = 'fa-regular fa-eye-slash';
-                text.textContent = 'Hide';
+                icon.className = 'fa-solid fa-eye-slash';
+                text.textContent = 'Hide All';
+                btn.classList.remove('right-3');
+                btn.classList.add('right-20');
             }
+            setTimeout(() => map.invalidateSize({ animate: false }), 120);
         }
 
         function applyGoogleMapsApiKey() {
@@ -684,8 +814,6 @@
                 const key = localStorage.getItem(GMAPS_KEY_STORAGE) || document.getElementById('gmaps-api-key-input').value.trim();
                 const st = document.getElementById('gmaps-api-status');
                 if (!key) {
-                    const body = document.getElementById('gmaps-key-body');
-                    if (body.classList.contains('hidden')) toggleGmapsKeySection();
                     st.textContent = 'முதலில் API Key-ஐ உள்ளிட்டு Apply Key அழுத்தவும்.';
                     st.className = 'text-rose-600 font-bold';
                     showToast('Enter Google Maps API Key first', 'error');
@@ -747,6 +875,15 @@
             document.documentElement.style.setProperty('--map-tile-opacity', (val / 100).toString());
         }
 
+        // Zoom-Proportional Line Weight Helper
+        function getScaledWeight(baseWeight) {
+            const enabled = document.getElementById('scale-zoom-toggle')?.checked;
+            if (!enabled) return baseWeight;
+            const z = map.getZoom();
+            const scaled = baseWeight * Math.pow(1.25, z - REF_ZOOM);
+            return Math.min(18, Math.max(0.8, scaled));
+        }
+
         // 3. Vector Roads Overlay (Overpass API)
         let osmRoadsLayer = null;
         let osmRoadRawData = null;
@@ -759,32 +896,54 @@
             if (osmRoadsLayer) { map.removeLayer(osmRoadsLayer); osmRoadsLayer = null; }
             if (!osmRoadRawData || !osmRoadRawData.elements) return;
 
-            const mainW = parseFloat(document.getElementById('main-road-weight-slider').value) || 3;
-            const subW = parseFloat(document.getElementById('sub-road-weight-slider').value) || 1.5;
+            const baseMain = parseFloat(document.getElementById('main-road-weight-slider').value) || 3;
+            const baseSub = parseFloat(document.getElementById('sub-road-weight-slider').value) || 1.5;
+            const mainW = getScaledWeight(baseMain);
+            const subW = getScaledWeight(baseSub);
             const group = L.layerGroup();
 
             osmRoadRawData.elements.forEach(el => {
                 if (el.type === 'way' && Array.isArray(el.geometry) && el.geometry.length > 1) {
                     const latlngs = el.geometry.map(pt => [pt.lat, pt.lon]);
                     const hw = el.tags?.highway || 'residential';
-                    L.polyline(latlngs, {
+                    const poly = L.polyline(latlngs, {
                         color: '#000000',
                         weight: isMainRoad(hw) ? mainW : subW,
                         opacity: 1,
                         lineCap: 'round',
                         lineJoin: 'round',
                         interactive: false
-                    }).addTo(group);
+                    });
+                    poly._isMainRoad = isMainRoad(hw);
+                    poly.addTo(group);
                 }
             });
 
             osmRoadsLayer = group.addTo(map);
-            if (unifiedGNLayer && map.hasLayer(unifiedGNLayer) && unifiedGNLayer.bringToFront) unifiedGNLayer.bringToFront();
-            if (unifiedPHMMLayer && map.hasLayer(unifiedPHMMLayer) && unifiedPHMMLayer.bringToFront) unifiedPHMMLayer.bringToFront();
-            gnItems.forEach(i => {
-                if (map.hasLayer(i.layer) && i.layer.bringToFront) i.layer.bringToFront();
-                if (map.hasLayer(i.phmmOverlay) && i.phmmOverlay.bringToFront) i.phmmOverlay.bringToFront();
+            bringBoundariesToFront();
+        }
+
+        function applyZoomScaledWeights() {
+            const gnW = getScaledWeight(parseFloat(document.getElementById('gn-weight-slider').value) || 3);
+            const phmmW = getScaledWeight(parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5);
+            const mainW = getScaledWeight(parseFloat(document.getElementById('main-road-weight-slider').value) || 3);
+            const subW = getScaledWeight(parseFloat(document.getElementById('sub-road-weight-slider').value) || 1.5);
+
+            if (unifiedGNLayer) unifiedGNLayer.setStyle({ weight: gnW });
+            if (unifiedPHMMLayer) unifiedPHMMLayer.setStyle({ weight: phmmW });
+            gnItems.forEach(item => {
+                const single = document.getElementById('single-stroke-toggle').checked;
+                if (!single) item.layer.setStyle({ weight: gnW });
+                if (item.phmmOverlay && map.hasLayer(item.phmmOverlay)) {
+                    item.phmmOverlay.setStyle({ weight: phmmW });
+                }
             });
+            drawnPHMMLines.forEach(l => l.setStyle({ weight: phmmW }));
+            if (osmRoadsLayer) {
+                osmRoadsLayer.eachLayer(l => {
+                    if (l.setStyle) l.setStyle({ weight: l._isMainRoad ? mainW : subW });
+                });
+            }
         }
 
         async function loadOverpassRoads() {
@@ -816,7 +975,7 @@
             const sW = parseFloat(document.getElementById('sub-road-weight-slider').value).toFixed(1);
             document.getElementById('main-road-weight-val').textContent = mW + ' px';
             document.getElementById('sub-road-weight-val').textContent = sW + ' px';
-            renderOverpassRoads();
+            applyZoomScaledWeights();
         }
 
         function clearOverpassRoads() {
@@ -832,6 +991,7 @@
             const z = map.getZoom();
             document.getElementById('zoom-level-text').textContent = z.toFixed(1) + 'x';
             document.getElementById('zoom-slider').value = z;
+            applyZoomScaledWeights();
         });
 
         // Mobile Sidebar Toggle
@@ -868,11 +1028,80 @@
             setTimeout(() => el.remove(), 2600);
         }
 
-        // 4. GN & PHMM Boundaries (TopoJSON Mesh Single-Stroke + Turf.js Inward Offset)
+        // 4. GN & PHMM Boundaries (TopoJSON Mesh Single-Stroke + Turf.js Inward Offset Gap + Draggable Labels)
         let gnItems = [];
         let maskLayer = null;
         let unifiedGNLayer = null;
         let unifiedPHMMLayer = null;
+
+        const GN_LABEL_STORAGE_KEY = 'sl_phi_gn_labels_v1';
+
+        function loadGNLabelStore() {
+            try { return JSON.parse(localStorage.getItem(GN_LABEL_STORAGE_KEY) || '{}'); }
+            catch (e) { return {}; }
+        }
+        function saveGNLabelStore(store) {
+            try { localStorage.setItem(GN_LABEL_STORAGE_KEY, JSON.stringify(store)); }
+            catch (e) {}
+        }
+
+        function getLabelHtml(text) {
+            const size = document.getElementById('gn-label-size-slider').value || 11;
+            const style = document.getElementById('gn-label-style-select').value || 'boxed';
+            const cls = style === 'plain' ? 'gn-label-plain' : style === 'dark' ? 'gn-label-dark' : 'gn-label-boxed';
+            const safe = String(text).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<div class="gn-draggable-label ${cls}" style="font-size:${size}px;">${safe}</div>`;
+        }
+
+        function createOrUpdateGNLabelMarker(item) {
+            if (item.labelMarker) {
+                map.removeLayer(item.labelMarker);
+                item.labelMarker = null;
+            }
+            if (!item.showLabel) return;
+            const pos = item.labelPos || item.layer.getBounds().getCenter();
+            const icon = L.divIcon({
+                className: '',
+                html: getLabelHtml(item.displayName),
+                iconSize: [0, 0]
+            });
+            const marker = L.marker(pos, { icon, draggable: true, zIndexOffset: 700 }).addTo(map);
+            marker.on('dragend', () => {
+                const ll = marker.getLatLng();
+                item.labelPos = [ll.lat, ll.lng];
+                const store = loadGNLabelStore();
+                store[item.name] = { displayName: item.displayName, showLabel: item.showLabel, pos: item.labelPos };
+                saveGNLabelStore(store);
+            });
+            item.labelMarker = marker;
+        }
+
+        function updateAllGNLabelStyles() {
+            const size = document.getElementById('gn-label-size-slider').value;
+            document.getElementById('gn-label-size-val').textContent = size + 'px';
+            gnItems.forEach(item => createOrUpdateGNLabelMarker(item));
+        }
+
+        function resetGNLabels() {
+            localStorage.removeItem(GN_LABEL_STORAGE_KEY);
+            gnItems.forEach(item => {
+                item.displayName = item.name;
+                item.showLabel = true;
+                item.labelPos = null;
+                createOrUpdateGNLabelMarker(item);
+            });
+            renderGNList();
+            showToast('GN labels reset to center!', 'info');
+        }
+
+        function bringBoundariesToFront() {
+            if (unifiedGNLayer && map.hasLayer(unifiedGNLayer) && unifiedGNLayer.bringToFront) unifiedGNLayer.bringToFront();
+            if (unifiedPHMMLayer && map.hasLayer(unifiedPHMMLayer) && unifiedPHMMLayer.bringToFront) unifiedPHMMLayer.bringToFront();
+            gnItems.forEach(i => {
+                if (map.hasLayer(i.layer) && i.layer.bringToFront) i.layer.bringToFront();
+                if (i.phmmOverlay && map.hasLayer(i.phmmOverlay) && i.phmmOverlay.bringToFront) i.phmmOverlay.bringToFront();
+            });
+        }
 
         function convertCoordIfSLD99(coord) {
             if (Math.abs(coord[0]) > 180 || Math.abs(coord[1]) > 90) {
@@ -928,17 +1157,61 @@
             e.target.value = '';
         }
 
+        function buildOffsetPHMMGeoJSON(geojson, offsetMeters) {
+            if (!offsetMeters || offsetMeters <= 0 || typeof turf === 'undefined') return geojson;
+            const outFeatures = [];
+            geojson.features.forEach(f => {
+                if (!f || !f.geometry) return;
+                try {
+                    const buffered = turf.buffer(f, -offsetMeters, { units: 'meters' });
+                    if (buffered && buffered.geometry) outFeatures.push(buffered);
+                    else outFeatures.push(f);
+                } catch (e) {
+                    outFeatures.push(f);
+                }
+            });
+            return { type: 'FeatureCollection', features: outFeatures };
+        }
+
+        function buildTopoJSONMeshLines() {
+            const allFeatures = [];
+            gnItems.forEach(item => {
+                item.geojson.features.forEach(f => {
+                    if (f && f.geometry) allFeatures.push(f);
+                });
+            });
+            if (allFeatures.length === 0) return null;
+            const fc = { type: 'FeatureCollection', features: allFeatures };
+
+            if (window.topojson && typeof topojson.topology === 'function' && typeof topojson.mesh === 'function') {
+                const topology = topojson.topology({ boundaries: fc }, 1e5);
+                return topojson.mesh(topology, topology.objects.boundaries);
+            }
+            return null;
+        }
+
         function addGNItem(name, geojson) {
-            const gnW = parseFloat(document.getElementById('gn-weight-slider').value) || 3;
+            const gnW = getScaledWeight(parseFloat(document.getElementById('gn-weight-slider').value) || 3);
+            const store = loadGNLabelStore();
+            const saved = store[name] || {};
 
             const layer = L.geoJSON(geojson, {
                 style: { color: '#000000', weight: gnW, fillOpacity: 0.02, fillColor: '#000000' }
             }).addTo(map);
-            layer.bindTooltip(name, { permanent: true, direction: 'center', className: 'gn-label-tooltip' });
 
-            const phmmOverlay = L.layerGroup();
-
-            gnItems.push({ id: Date.now() + Math.random(), name, geojson, layer, phmmOverlay });
+            const item = {
+                id: Date.now() + Math.random(),
+                name,
+                displayName: saved.displayName !== undefined ? saved.displayName : name,
+                showLabel: saved.showLabel !== undefined ? saved.showLabel : true,
+                labelPos: saved.pos || null,
+                labelMarker: null,
+                geojson,
+                layer,
+                phmmOverlay: null
+            };
+            gnItems.push(item);
+            createOrUpdateGNLabelMarker(item);
             restyleGNLayers();
             renderGNList();
             updateInverseMask();
@@ -946,126 +1219,9 @@
             showToast('Added: ' + name, 'success');
         }
 
-        function buildInsetPHMMGeoJSON(geojson, offsetMeters) {
-            if (!offsetMeters || offsetMeters <= 0 || typeof turf === 'undefined') {
-                return geojson;
-            }
-            const features = [];
-            const rawFeatures = geojson.type === 'FeatureCollection' ? geojson.features : [geojson];
-
-            rawFeatures.forEach(f => {
-                if (!f || !f.geometry) return;
-                try {
-                    const buffered = turf.buffer(f, -offsetMeters, { units: 'meters' });
-                    if (buffered && buffered.geometry && buffered.geometry.coordinates && buffered.geometry.coordinates.length > 0) {
-                        features.push(buffered);
-                    } else {
-                        features.push(f);
-                    }
-                } catch (err) {
-                    try {
-                        const line = turf.polygonToLine(f);
-                        const lineList = line.type === 'FeatureCollection' ? line.features : [line];
-                        lineList.forEach(lf => {
-                            if (lf && lf.geometry) {
-                                features.push(turf.lineOffset(lf, -offsetMeters, { units: 'meters' }));
-                            }
-                        });
-                    } catch (e2) {
-                        features.push(f);
-                    }
-                }
-            });
-
-            return turf.featureCollection(features.length > 0 ? features : rawFeatures);
-        }
-
-        function addPHMMLineWithHalo(targetGroup, geojson, phmmW) {
-            // Subtle white casing underneath so the emerald green dashed line stands out cleanly
-            L.geoJSON(geojson, {
-                style: {
-                    color: '#ffffff',
-                    weight: phmmW + 1.5,
-                    opacity: 0.9,
-                    fillOpacity: 0,
-                    lineCap: 'round',
-                    lineJoin: 'round',
-                    interactive: false
-                }
-            }).addTo(targetGroup);
-
-            L.geoJSON(geojson, {
-                style: {
-                    color: '#16a34a',
-                    weight: phmmW,
-                    dashArray: '8, 6',
-                    opacity: 1,
-                    fillOpacity: 0,
-                    lineCap: 'round',
-                    lineJoin: 'round',
-                    interactive: false
-                }
-            }).addTo(targetGroup);
-        }
-
-        // Exact Single-Stroke using TopoJSON Mesh (quantization snaps micro-gaps) with Turf.js fallback
-        function buildSingleStrokeGeometry() {
-            const allFeatures = [];
-            gnItems.forEach(item => {
-                if (item.geojson && Array.isArray(item.geojson.features)) {
-                    item.geojson.features.forEach(f => {
-                        if (f && f.geometry) allFeatures.push(f);
-                    });
-                }
-            });
-            const combinedFC = { type: 'FeatureCollection', features: allFeatures };
-
-            // Primary: TopoJSON topology + mesh (eliminates all shared double strokes accurately)
-            if (typeof topojson !== 'undefined' && typeof topojson.topology === 'function' && typeof topojson.mesh === 'function') {
-                try {
-                    const topology = topojson.topology({ boundaries: combinedFC }, 1e5);
-                    const mesh = topojson.mesh(topology, topology.objects.boundaries);
-                    if (mesh && mesh.coordinates && mesh.coordinates.length > 0) {
-                        return mesh;
-                    }
-                } catch (err) {
-                    console.warn('TopoJSON mesh fallback to Turf.js:', err);
-                }
-            }
-
-            // Fallback: Turf.js segment deduplication
-            const seen = new Set();
-            const uniqueLines = [];
-            const addSegment = (p1, p2) => {
-                const k1 = `${p1[0].toFixed(5)},${p1[1].toFixed(5)}`;
-                const k2 = `${p2[0].toFixed(5)},${p2[1].toFixed(5)}`;
-                const key = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    uniqueLines.push(turf.lineString([p1, p2]));
-                }
-            };
-
-            gnItems.forEach(item => {
-                const lineFC = turf.polygonToLine(item.geojson);
-                const features = lineFC.type === 'FeatureCollection' ? lineFC.features : [lineFC];
-                features.forEach(f => {
-                    if (!f || !f.geometry) return;
-                    const coords = f.geometry.type === 'MultiLineString' ? f.geometry.coordinates : [f.geometry.coordinates];
-                    coords.forEach(line => {
-                        for (let i = 0; i < line.length - 1; i++) {
-                            addSegment(line[i], line[i + 1]);
-                        }
-                    });
-                });
-            });
-
-            return turf.featureCollection(uniqueLines);
-        }
-
         function restyleGNLayers() {
-            const gnW = parseFloat(document.getElementById('gn-weight-slider').value) || 3;
-            const phmmW = parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5;
+            const gnW = getScaledWeight(parseFloat(document.getElementById('gn-weight-slider').value) || 3);
+            const phmmW = getScaledWeight(parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5);
             const offsetM = parseFloat(document.getElementById('phmm-offset-slider').value) || 0;
             const useAsPHMM = document.getElementById('gn-as-phmm-toggle').checked;
             const useSingleStroke = document.getElementById('single-stroke-toggle').checked;
@@ -1073,66 +1229,86 @@
             if (unifiedGNLayer) { map.removeLayer(unifiedGNLayer); unifiedGNLayer = null; }
             if (unifiedPHMMLayer) { map.removeLayer(unifiedPHMMLayer); unifiedPHMMLayer = null; }
 
-            if (useSingleStroke && gnItems.length > 0) {
-                gnItems.forEach(item => {
-                    item.layer.setStyle({ stroke: false, weight: 0, fillOpacity: 0.02, fillColor: '#000000' });
-                    item.phmmOverlay.clearLayers();
-                    if (map.hasLayer(item.phmmOverlay)) map.removeLayer(item.phmmOverlay);
-                });
+            gnItems.forEach(item => {
+                if (item.phmmOverlay && map.hasLayer(item.phmmOverlay)) map.removeLayer(item.phmmOverlay);
+                item.phmmOverlay = null;
+            });
 
-                // Render inset green dashed PHMM line first (clearly inside each GN polygon)
-                if (useAsPHMM) {
-                    unifiedPHMMLayer = L.layerGroup().addTo(map);
-                    gnItems.forEach(item => {
-                        const insetFC = buildInsetPHMMGeoJSON(item.geojson, offsetM);
-                        addPHMMLineWithHalo(unifiedPHMMLayer, insetFC, phmmW);
-                    });
-                }
+            if (gnItems.length === 0) return;
 
-                // Render uniform single-stroke black GN boundary using TopoJSON Mesh
-                try {
-                    const singleGeom = buildSingleStrokeGeometry();
-                    unifiedGNLayer = L.geoJSON(singleGeom, {
+            // 1. GN Black Boundary (TopoJSON Mesh Single-Stroke)
+            if (useSingleStroke) {
+                gnItems.forEach(item => item.layer.setStyle({ stroke: false, weight: 0, fillOpacity: 0.02, fillColor: '#000000' }));
+                const mesh = buildTopoJSONMeshLines();
+                if (mesh) {
+                    unifiedGNLayer = L.geoJSON(mesh, {
                         style: { color: '#000000', weight: gnW, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }
                     }).addTo(map);
-                } catch (e) {
-                    gnItems.forEach(item => {
-                        item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' });
-                    });
+                } else {
+                    gnItems.forEach(item => item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' }));
                 }
             } else {
+                gnItems.forEach(item => item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' }));
+            }
+
+            // 2. PHMM Green Interrupted Line with Inward Offset Gap (turf.buffer)
+            if (useAsPHMM) {
                 gnItems.forEach(item => {
-                    item.phmmOverlay.clearLayers();
-                    if (useAsPHMM) {
-                        const insetFC = buildInsetPHMMGeoJSON(item.geojson, offsetM);
-                        addPHMMLineWithHalo(item.phmmOverlay, insetFC, phmmW);
-                        if (!map.hasLayer(item.phmmOverlay)) item.phmmOverlay.addTo(map);
-                    } else {
-                        if (map.hasLayer(item.phmmOverlay)) map.removeLayer(item.phmmOverlay);
-                    }
-                    item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' });
-                    if (item.layer.bringToFront) item.layer.bringToFront();
+                    const offsetGJ = buildOffsetPHMMGeoJSON(item.geojson, offsetM);
+                    item.phmmOverlay = L.geoJSON(offsetGJ, {
+                        style: { color: '#16a34a', weight: phmmW, dashArray: '8, 6', fillOpacity: 0, opacity: 1, lineCap: 'round', interactive: false }
+                    }).addTo(map);
                 });
             }
+            bringBoundariesToFront();
+        }
+
+        function updatePHMMOffset() {
+            const val = document.getElementById('phmm-offset-slider').value;
+            document.getElementById('phmm-offset-val').textContent = val + ' m';
+            restyleGNLayers();
         }
 
         function updateBoundaryWeights() {
             const gnW = document.getElementById('gn-weight-slider').value;
             const phmmW = document.getElementById('phmm-weight-slider').value;
-            const offsetM = document.getElementById('phmm-offset-slider').value;
             document.getElementById('gn-weight-val').textContent = gnW + ' px';
             document.getElementById('phmm-weight-val').textContent = phmmW + ' px';
-            document.getElementById('phmm-offset-val').textContent = offsetM + ' m';
-            restyleGNLayers();
-            drawnPHMMLines.forEach(l => l.setStyle({ weight: parseFloat(phmmW) }));
+            applyZoomScaledWeights();
+        }
+
+        function updateGNLabelText(id, val) {
+            const item = gnItems.find(i => i.id === id);
+            if (!item) return;
+            item.displayName = val;
+            createOrUpdateGNLabelMarker(item);
+            const store = loadGNLabelStore();
+            store[item.name] = { displayName: item.displayName, showLabel: item.showLabel, pos: item.labelPos };
+            saveGNLabelStore(store);
+        }
+
+        function toggleGNLabelVisibility(id, checked) {
+            const item = gnItems.find(i => i.id === id);
+            if (!item) return;
+            item.showLabel = checked;
+            createOrUpdateGNLabelMarker(item);
+            const store = loadGNLabelStore();
+            store[item.name] = { displayName: item.displayName, showLabel: item.showLabel, pos: item.labelPos };
+            saveGNLabelStore(store);
         }
 
         function renderGNList() {
             const list = document.getElementById('gn-list');
             list.innerHTML = gnItems.map(item => `
-                <div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10px] font-bold">
-                    <span class="truncate pr-1"><i class="fa-solid fa-draw-polygon text-slate-700 mr-1"></i>${item.name}</span>
-                    <button onclick="removeGNItem(${item.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                <div class="bg-white border border-slate-200 rounded-lg px-2 py-1.5 space-y-1">
+                    <div class="flex items-center justify-between gap-1 text-[10px] font-bold">
+                        <label class="flex items-center gap-1.5 truncate cursor-pointer">
+                            <input type="checkbox" ${item.showLabel ? 'checked' : ''} onchange="toggleGNLabelVisibility(${item.id}, this.checked)" class="accent-slate-900">
+                            <span class="truncate text-slate-700">${item.name}</span>
+                        </label>
+                        <button onclick="removeGNItem(${item.id})" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <input type="text" value="${item.displayName.replace(/"/g, '&quot;')}" oninput="updateGNLabelText(${item.id}, this.value)" placeholder="Custom Label Name" class="w-full px-1.5 py-0.5 text-[10px] bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-900">
                 </div>
             `).join('');
         }
@@ -1141,7 +1317,8 @@
             const idx = gnItems.findIndex(i => i.id === id);
             if (idx > -1) {
                 map.removeLayer(gnItems[idx].layer);
-                map.removeLayer(gnItems[idx].phmmOverlay);
+                if (gnItems[idx].phmmOverlay) map.removeLayer(gnItems[idx].phmmOverlay);
+                if (gnItems[idx].labelMarker) map.removeLayer(gnItems[idx].labelMarker);
                 gnItems.splice(idx, 1);
                 restyleGNLayers();
                 renderGNList();
@@ -1150,7 +1327,11 @@
         }
 
         function clearGNLayers() {
-            gnItems.forEach(i => { map.removeLayer(i.layer); map.removeLayer(i.phmmOverlay); });
+            gnItems.forEach(i => {
+                map.removeLayer(i.layer);
+                if (i.phmmOverlay) map.removeLayer(i.phmmOverlay);
+                if (i.labelMarker) map.removeLayer(i.labelMarker);
+            });
             if (unifiedGNLayer) { map.removeLayer(unifiedGNLayer); unifiedGNLayer = null; }
             if (unifiedPHMMLayer) { map.removeLayer(unifiedPHMMLayer); unifiedPHMMLayer = null; }
             gnItems = [];
@@ -1158,10 +1339,10 @@
             updateInverseMask();
         }
 
-        function fitAllGN(paddingPx = 45) {
+        function fitAllGN() {
             if (gnItems.length === 0) return;
             const group = L.featureGroup(gnItems.map(i => i.layer));
-            map.fitBounds(group.getBounds(), { padding: [paddingPx, paddingPx] });
+            map.fitBounds(group.getBounds(), { padding: [45, 45] });
         }
 
         function updateInverseMask() {
@@ -1272,9 +1453,9 @@
             document.getElementById('zoom-popover').classList.add('hidden');
             if (isDrawingPHMM) {
                 currentPHMMPoints.push(e.latlng);
-                const w = parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5;
+                const w = getScaledWeight(parseFloat(document.getElementById('phmm-weight-slider').value) || 2.5);
                 if (tempPHMMLine) map.removeLayer(tempPHMMLine);
-                tempPHMMLine = L.polyline(currentPHMMPoints, { color: '#15803d', weight: w, dashArray: '10, 8' }).addTo(map);
+                tempPHMMLine = L.polyline(currentPHMMPoints, { color: '#16a34a', weight: w, dashArray: '8, 6' }).addTo(map);
                 return;
             }
             if (isTapPinMode) {
@@ -1361,7 +1542,7 @@
             raw.forEach(m => addSavedMarker(m.code, m.name, m.lat, m.lng, true));
         } catch (e) {}
 
-        // 6. A3 / A4 Paper Size, Print & Exact-Crop PNG Export
+        // 6. A3 / A4 Paper Size, Narrow Margin Print & High-DPI True Aspect-Ratio PNG Export
         let paperSize = 'A3';
         let paperOrient = 'landscape';
 
@@ -1403,23 +1584,25 @@
         }
         window.addEventListener('resize', updatePrintFrame);
 
-        function printPaperMap() {
-            document.documentElement.style.setProperty('--print-page-size', `${paperSize} ${paperOrient}`);
+        function centerMapForPaper(paddingPx = 40) {
             map.invalidateSize({ animate: false });
             if (gnItems.length > 0) {
-                fitAllGN(35);
+                const group = L.featureGroup(gnItems.map(i => i.layer));
+                map.fitBounds(group.getBounds(), { padding: [paddingPx, paddingPx], animate: false });
             }
+        }
+
+        function printPaperMap() {
+            document.documentElement.style.setProperty('--print-page-size', `${paperSize} ${paperOrient}`);
+            centerMapForPaper(40);
             setTimeout(() => {
-                map.invalidateSize({ animate: false });
+                centerMapForPaper(40);
                 window.print();
             }, 250);
         }
 
         window.addEventListener('beforeprint', () => {
-            map.invalidateSize({ animate: false });
-            if (gnItems.length > 0) {
-                fitAllGN(35);
-            }
+            centerMapForPaper(40);
         });
 
         window.addEventListener('afterprint', () => {
@@ -1430,22 +1613,71 @@
         });
 
         async function exportPaperPNG() {
-            showToast('Generating high-resolution PNG...');
+            showToast(`Generating high-DPI ${paperSize} ${paperOrient} PNG...`);
             try {
+                centerMapForPaper(42);
+                await new Promise(r => setTimeout(r, 220));
+
                 const target = document.querySelector('main');
-                const canvas = await html2canvas(target, {
+                const rawCanvas = await html2canvas(target, {
                     useCORS: true,
                     allowTaint: false,
-                    scale: 2,
+                    scale: 2.5,
                     backgroundColor: '#ffffff',
-                    ignoreElements: (el) => el.id === 'zoom-widget' || el.id === 'print-frame'
+                    ignoreElements: (el) => el.id === 'zoom-widget' || el.id === 'print-frame' || el.id === 'toggle-all-ui-btn'
                 });
+
+                const isA3 = paperSize === 'A3';
+                const isLand = paperOrient === 'landscape';
+                const wMm = isA3 ? (isLand ? 420 : 297) : (isLand ? 297 : 210);
+                const hMm = isA3 ? (isLand ? 297 : 420) : (isLand ? 210 : 297);
+                const pxPerMm = 7;
+                const outW = Math.round(wMm * pxPerMm);
+                const outH = Math.round(hMm * pxPerMm);
+                const marginPx = Math.round(5 * pxPerMm);
+
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = outW;
+                outCanvas.height = outH;
+                const ctx = outCanvas.getContext('2d');
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, outW, outH);
+
+                const innerX = marginPx;
+                const innerY = marginPx;
+                const innerW = outW - marginPx * 2;
+                const innerH = outH - marginPx * 2;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(innerX, innerY, innerW, innerH);
+                ctx.clip();
+
+                const srcAspect = rawCanvas.width / rawCanvas.height;
+                const dstAspect = innerW / innerH;
+                let sx = 0, sy = 0, sw = rawCanvas.width, sh = rawCanvas.height;
+                if (srcAspect > dstAspect) {
+                    sw = rawCanvas.height * dstAspect;
+                    sx = (rawCanvas.width - sw) / 2;
+                } else {
+                    sh = rawCanvas.width / dstAspect;
+                    sy = (rawCanvas.height - sh) / 2;
+                }
+                ctx.drawImage(rawCanvas, sx, sy, sw, sh, innerX, innerY, innerW, innerH);
+                ctx.restore();
+
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = Math.max(2, Math.round(0.45 * pxPerMm));
+                ctx.strokeRect(innerX, innerY, innerW, innerH);
+
                 const a = document.createElement('a');
-                a.href = canvas.toDataURL('image/png');
+                a.href = outCanvas.toDataURL('image/png');
                 a.download = `SL_Area_Map_${paperSize}_${paperOrient}.png`;
                 a.click();
-                showToast('PNG downloaded!', 'success');
+                showToast(`${paperSize} ${paperOrient} PNG downloaded!`, 'success');
             } catch (err) {
+                console.error(err);
                 showToast('Use Print/PDF for sharpest vector export', 'error');
             }
         }
