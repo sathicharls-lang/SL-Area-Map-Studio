@@ -232,7 +232,7 @@
     </style>
     <style id="dynamic-print-style">
         @media print {
-            @page { size: A4 landscape; margin: 4mm; }
+            @page { size: A3 landscape; margin: 4mm; }
         }
     </style>
 </head>
@@ -254,7 +254,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm leading-tight tracking-wide" data-i18n="appTitle">SL Area Map Studio</h1>
-                    <p class="text-[10px] text-emerald-300 font-semibold" data-i18n="appSubtitle">PHI Official Edition (A3 / A4)</p>
+                    <p class="text-[10px] text-emerald-300 font-semibold" data-i18n="appSubtitle">PHI Manual Edition (A3 & A4)</p>
                 </div>
             </div>
             <button onclick="toggleSidebar()" class="lg:hidden text-slate-300 hover:text-white p-1.5 rounded-lg hover:bg-slate-800">
@@ -448,8 +448,8 @@
 
             <div class="grid grid-cols-2 gap-1.5">
                 <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
-                    <button id="btn-size-a4" onclick="setPaperSize('A4')" class="flex-1 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm">A4</button>
-                    <button id="btn-size-a3" onclick="setPaperSize('A3')" class="flex-1 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900">A3</button>
+                    <button id="btn-size-a3" onclick="setPaperSize('A3')" class="flex-1 py-1 rounded-md text-xs font-bold bg-white text-slate-900 shadow-sm">A3</button>
+                    <button id="btn-size-a4" onclick="setPaperSize('A4')" class="flex-1 py-1 rounded-md text-xs font-bold text-slate-600 hover:text-slate-900">A4</button>
                 </div>
                 <div class="inline-flex rounded-lg bg-slate-200 p-0.5">
                     <button id="btn-orient-portrait" onclick="setOrientation('portrait')" class="flex-1 py-1 rounded-md text-[10px] font-semibold text-slate-600" data-i18n="portrait">Portrait</button>
@@ -458,20 +458,20 @@
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="exportPaperPNG('A4')" id="btn-export-a4" class="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-download"></i>A4 PNG
-                </button>
-                <button onclick="exportPaperPNG('A3')" id="btn-export-a3" class="py-1.5 px-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                <button onclick="exportPaperPNG('A3')" id="btn-export-a3" class="py-1.5 px-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
                     <i class="fa-solid fa-download"></i>A3 PNG
+                </button>
+                <button onclick="exportPaperPNG('A4')" id="btn-export-a4" class="py-1.5 px-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-download"></i>A4 PNG
                 </button>
             </div>
 
             <div class="grid grid-cols-2 gap-1.5">
-                <button onclick="printPaper('A4')" class="py-1.5 px-2 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
-                    <i class="fa-solid fa-file-pdf"></i>A4 Print/PDF
-                </button>
-                <button onclick="printPaper('A3')" class="py-1.5 px-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                <button onclick="printPaper('A3')" class="py-1.5 px-2 bg-slate-900 hover:bg-black text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
                     <i class="fa-solid fa-file-pdf"></i>A3 Print/PDF
+                </button>
+                <button onclick="printPaper('A4')" class="py-1.5 px-2 bg-slate-700 hover:bg-slate-800 text-white rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-file-pdf"></i>A4 Print/PDF
                 </button>
             </div>
         </div>
@@ -543,7 +543,7 @@
         <!-- Live A3 / A4 Print Frame Overlay (z-index: 500) -->
         <div id="print-frame-overlay" class="hidden">
             <div id="print-frame-box">
-                <span id="print-frame-badge">A4 Landscape (297 × 210 mm)</span>
+                <span id="print-frame-badge">A3 Landscape (420 × 297 mm)</span>
             </div>
         </div>
 
@@ -562,7 +562,7 @@
     const i18n = {
         ta: {
             appTitle: "SL Area Map Studio",
-            appSubtitle: "PHI Official Edition (A3 / A4)",
+            appSubtitle: "PHI Manual Edition (A3 & A4)",
             langLabel: "மொழி",
             mapLayerHeading: "1. வரைபட வகை (Map Style)",
             layerBlack: "Official Black",
@@ -608,7 +608,7 @@
         },
         en: {
             appTitle: "SL Area Map Studio",
-            appSubtitle: "PHI Official Edition (A3 / A4)",
+            appSubtitle: "PHI Manual Edition (A3 & A4)",
             langLabel: "Language",
             mapLayerHeading: "1. Map Style",
             layerBlack: "Official Black",
@@ -1323,7 +1323,7 @@
     // ==========================================
     // 7. A3 / A4 PRINT FRAME & EXACT-CROP PNG EXPORT
     // ==========================================
-    let currentPaperSize = 'A4';
+    let currentPaperSize = 'A3';
     let currentOrientation = 'landscape';
 
     function setPaperSize(size) {
