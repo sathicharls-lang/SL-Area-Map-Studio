@@ -207,6 +207,7 @@
             background: #334155;
         }
 
+                /* Strict A3 & A4 Print / Preview Sheet & Border Containment */
         body.print-preview-active #sidebar,
         body.print-preview-active #sidebar-backdrop,
         body.print-preview-active #mobile-menu-btn,
@@ -219,84 +220,93 @@
             position: relative !important;
             width: var(--print-w) !important;
             height: var(--print-h) !important;
-            max-width: none !important;
-            max-height: none !important;
+            max-width: var(--print-w) !important;
+            max-height: var(--print-h) !important;
+            padding: 0 !important;
             padding-left: 0 !important;
-            margin: 0 !important;
+            margin: 0 auto !important;
             border: 1.5px solid #0f172a !important;
+            outline: 2px solid #0f172a !important;
+            outline-offset: -5px !important;
             box-sizing: border-box !important;
             overflow: hidden !important;
             background: #ffffff !important;
         }
         body.print-preview-active #map {
-            position: relative !important;
-            width: var(--print-w) !important;
-            height: var(--print-h) !important;
+            position: absolute !important;
+            top: 52px !important;
+            left: 8px !important;
+            right: 8px !important;
+            width: calc(100% - 16px) !important;
+            height: calc(100% - 216px) !important;
+            background: #ffffff !important;
+            overflow: hidden !important;
         }
         body.print-preview-active #map-title-banner {
             position: absolute !important;
             top: 10px !important;
             left: 50% !important;
             transform: translateX(-50%) !important;
+            height: 34px !important;
+            max-width: 72% !important;
+            display: flex !important;
+            align-items: center !important;
             margin: 0 !important;
             z-index: 900 !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
         }
         body.print-preview-active #north-arrow-fixed {
             position: absolute !important;
             top: 10px !important;
             right: 12px !important;
             z-index: 900 !important;
+            box-sizing: border-box !important;
         }
         body.print-preview-active #standard-legend-box {
             position: absolute !important;
-            bottom: 12px !important;
-            left: 12px !important;
+            bottom: 10px !important;
+            left: 10px !important;
+            width: 320px !important;
+            max-width: 320px !important;
+            height: 146px !important;
+            max-height: 146px !important;
+            padding: 5px 7px !important;
             transform: none !important;
             z-index: 900 !important;
+            box-sizing: border-box !important;
+            overflow: hidden !important;
         }
-        .ds-num-badge {
-            min-width: 20px !important;
-            height: 20px !important;
-            padding: 0 5px !important;
-            background: #ffffff !important;
-            color: #0f172a !important;
-            border: 2px solid #0f172a !important;
-            font-size: 9.5px !important;
-            font-weight: 900 !important;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45) !important;
+        body.print-preview-active #standard-legend-box .leg-sym-row {
+            font-size: 6.8px !important;
+            gap: 3px !important;
+            line-height: 1.08 !important;
         }
-
-        body.print-preview-active #map-title-banner {
-            top: 8px !important;
-            height: 36px !important;
-            display: flex !important;
-            align-items: center !important;
-        }
-        body.print-preview-active #map {
-            top: 52px !important;
-            height: calc(100% - 218px) !important;
-        }
-        body.print-preview-active #standard-legend-box {
-            bottom: 8px !important;
-            left: 8px !important;
-            width: 245px !important;
-            max-width: 245px !important;
-            max-height: 150px !important;
+        body.print-preview-active #standard-legend-box .leg-icon-box {
+            width: 13px !important;
+            height: 9px !important;
         }
         body.print-preview-active #ds-gn-index-box.ds-active-print {
             position: absolute !important;
-            bottom: 8px !important;
-            left: 262px !important;
-            right: 8px !important;
+            bottom: 10px !important;
+            left: 338px !important;
+            right: 10px !important;
             width: auto !important;
             max-width: none !important;
-            height: 150px !important;
-            max-height: 150px !important;
+            height: 146px !important;
+            max-height: 146px !important;
+            padding: 5px 8px !important;
             overflow: hidden !important;
             box-shadow: none !important;
+            box-sizing: border-box !important;
             z-index: 900 !important;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
+        }
+        body.print-preview-active #ds-gn-index-list {
+            font-size: 6.8px !important;
+            line-height: 1.12 !important;
+            gap: 1px 8px !important;
         }
 
         @media print {
@@ -305,8 +315,8 @@
                 margin: 5mm;
             }
             html, body {
-                width: var(--print-w) !important;
-                height: var(--print-h) !important;
+                width: 100% !important;
+                height: 100% !important;
                 margin: 0 !important;
                 padding: 0 !important;
                 overflow: hidden !important;
@@ -318,11 +328,16 @@
             }
             main {
                 position: relative !important;
-                width: var(--print-w) !important;
-                height: var(--print-h) !important;
+                width: 100% !important;
+                height: 100% !important;
+                max-width: 100% !important;
+                max-height: 100% !important;
+                padding: 0 !important;
                 padding-left: 0 !important;
                 margin: 0 !important;
                 border: 1.5px solid #0f172a !important;
+                outline: 1.5px solid #0f172a !important;
+                outline-offset: -4px !important;
                 box-sizing: border-box !important;
                 overflow: hidden !important;
                 background: #ffffff !important;
@@ -330,9 +345,12 @@
                 print-color-adjust: exact !important;
             }
             #map {
-                position: relative !important;
-                width: var(--print-w) !important;
-                height: var(--print-h) !important;
+                position: absolute !important;
+                top: 52px !important;
+                left: 8px !important;
+                right: 8px !important;
+                width: calc(100% - 16px) !important;
+                height: calc(100% - 216px) !important;
                 background: #ffffff !important;
                 overflow: hidden !important;
             }
@@ -353,56 +371,66 @@
                 top: 10px !important;
                 left: 50% !important;
                 transform: translateX(-50%) !important;
-                max-width: 68% !important;
+                height: 34px !important;
+                max-width: 72% !important;
+                display: flex !important;
+                align-items: center !important;
                 margin: 0 !important;
                 z-index: 900 !important;
+                box-sizing: border-box !important;
+                overflow: hidden !important;
             }
             #north-arrow-fixed {
                 position: absolute !important;
                 top: 10px !important;
                 right: 12px !important;
                 z-index: 900 !important;
+                box-sizing: border-box !important;
             }
             #standard-legend-box {
                 position: absolute !important;
-                bottom: 12px !important;
-                left: 12px !important;
+                bottom: 10px !important;
+                left: 10px !important;
+                width: 320px !important;
+                max-width: 320px !important;
+                height: 146px !important;
+                max-height: 146px !important;
+                padding: 5px 7px !important;
                 transform: none !important;
-                max-width: 280px !important;
-                overflow: visible !important;
+                overflow: hidden !important;
+                box-sizing: border-box !important;
                 z-index: 900 !important;
             }
-            #map-title-banner {
-                top: 8px !important;
-                height: 36px !important;
-                display: flex !important;
-                align-items: center !important;
+            #standard-legend-box .leg-sym-row {
+                font-size: 6.8px !important;
+                gap: 3px !important;
+                line-height: 1.08 !important;
             }
-            #map {
-                top: 52px !important;
-                height: calc(100% - 218px) !important;
-            }
-            #standard-legend-box {
-                bottom: 8px !important;
-                left: 8px !important;
-                width: 245px !important;
-                max-width: 245px !important;
-                max-height: 150px !important;
+            #standard-legend-box .leg-icon-box {
+                width: 13px !important;
+                height: 9px !important;
             }
             #ds-gn-index-box.ds-active-print {
                 position: absolute !important;
-                bottom: 8px !important;
-                left: 262px !important;
-                right: 8px !important;
+                bottom: 10px !important;
+                left: 338px !important;
+                right: 10px !important;
                 width: auto !important;
                 max-width: none !important;
-                height: 150px !important;
-                max-height: 150px !important;
+                height: 146px !important;
+                max-height: 146px !important;
+                padding: 5px 8px !important;
                 overflow: hidden !important;
                 box-shadow: none !important;
+                box-sizing: border-box !important;
                 z-index: 900 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+            }
+            #ds-gn-index-list {
+                font-size: 6.8px !important;
+                line-height: 1.12 !important;
+                gap: 1px 8px !important;
             }
             .gn-draggable-label, .ds-num-badge {
                 -webkit-print-color-adjust: exact !important;
@@ -1622,6 +1650,10 @@
             const list = document.getElementById('ds-gn-index-list');
             const cnt = document.getElementById('ds-gn-index-count');
             if (box && list) {
+                const cols = sorted.length > 48 ? 6 : sorted.length > 32 ? 5 : 4;
+                list.className = `grid gap-x-2.5 gap-y-0.5 font-semibold leading-tight`;
+                list.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+                list.style.fontSize = sorted.length > 40 ? '6.6px' : '7.4px';
                 list.innerHTML = listHtml.join('');
                 if (cnt) cnt.textContent = `${dsName} • ${sorted.length} GN`;
                 box.classList.remove('hidden');
@@ -2410,8 +2442,10 @@
                 ctx.restore();
 
                 ctx.strokeStyle = '#0f172a';
-                ctx.lineWidth = Math.max(2, Math.round(0.45 * pxPerMm));
+                ctx.lineWidth = Math.max(3, Math.round(0.6 * pxPerMm));
                 ctx.strokeRect(innerX, innerY, innerW, innerH);
+                ctx.lineWidth = Math.max(1.5, Math.round(0.3 * pxPerMm));
+                ctx.strokeRect(innerX + 8, innerY + 8, innerW - 16, innerH - 16);
 
                 const a = document.createElement('a');
                 a.href = outCanvas.toDataURL('image/png');
