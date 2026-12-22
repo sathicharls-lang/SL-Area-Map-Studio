@@ -65,6 +65,7 @@
             background: #ffffff;
         }
 
+        /* Apply filters & opacity ONLY to raster tiles */
         .leaflet-tile-pane {
             filter: grayscale(var(--road-grayscale)) contrast(var(--road-contrast)) brightness(var(--road-brightness));
             opacity: var(--map-tile-opacity);
@@ -224,6 +225,7 @@
             z-index: 900 !important;
         }
 
+        /* Exact Print / PDF Styles with 5mm Margin Outer Frame */
         @media print {
             @page {
                 size: var(--print-page-size, A3 landscape);
@@ -311,7 +313,7 @@
 <body class="relative w-full h-full select-none">
 
     <!-- Mobile Menu Toggle Button -->
-    <button id="mobile-menu-btn" onclick="toggleSidebar()" class="fixed top-3 left-3 z-[2100] md:hidden bg-slate-900 text-white px-3 py-2 rounded-xl shadow-lg flex items-center gap-2 text-xs font-bold">
+    <button id="mobile-menu-btn" type="button" onclick="toggleSidebar()" class="fixed top-3 left-3 z-[2100] md:hidden bg-slate-900 text-white px-3 py-2 rounded-xl shadow-lg flex items-center gap-2 text-xs font-bold">
         <i class="fa-solid fa-bars"></i>
         <span>Menu</span>
     </button>
@@ -330,7 +332,7 @@
                 </h1>
                 <p class="text-[10px] text-slate-300 font-medium mt-0.5">PHI Official Edition (A3 &amp; A4)</p>
             </div>
-            <button onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
+            <button type="button" onclick="toggleSidebar()" class="md:hidden text-slate-300 hover:text-white p-1" aria-label="Close Menu">
                 <i class="fa-solid fa-xmark text-base"></i>
             </button>
         </div>
@@ -341,7 +343,7 @@
             <!-- Map Title -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5">
                 <div class="flex items-center justify-between">
-                    <label class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
+                    <label for="map-title-input" class="text-[11px] font-bold text-slate-700 flex items-center gap-1">
                         <i class="fa-solid fa-heading text-slate-500"></i><span>வரைபடத் தலைப்பு (Map Title)</span>
                     </label>
                     <button type="button" onclick="toggleSection('sec-title-body', this)" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center gap-1">
@@ -373,32 +375,32 @@
                 </div>
                 <div id="sec-basemap-body" class="space-y-2">
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-style-white" onclick="setCustomBaseLayer('white')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-white" type="button" onclick="setCustomBaseLayer('white')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-regular fa-square"></i><span>Pure White</span>
                         </button>
-                        <button id="btn-style-blank" onclick="setCustomBaseLayer('blank')" class="py-1.5 px-2 bg-slate-900 text-white border border-slate-900 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-blank" type="button" onclick="setCustomBaseLayer('blank')" class="py-1.5 px-2 bg-slate-900 text-white border border-slate-900 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-regular fa-map"></i><span>Blank (No Labels)</span>
                         </button>
-                        <button id="btn-style-blankcolor" onclick="setCustomBaseLayer('blankcolor')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-blankcolor" type="button" onclick="setCustomBaseLayer('blankcolor')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-palette text-emerald-600"></i><span>Color (No Labels)</span>
                         </button>
-                        <button id="btn-style-black" onclick="setCustomBaseLayer('black')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-black" type="button" onclick="setCustomBaseLayer('black')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-circle-half-stroke"></i><span>OSM B&amp;W</span>
                         </button>
-                        <button id="btn-style-google" onclick="setCustomBaseLayer('google')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-google" type="button" onclick="setCustomBaseLayer('google')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-globe"></i><span>Google Roads</span>
                         </button>
-                        <button id="btn-style-hybrid" onclick="setCustomBaseLayer('hybrid')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-style-hybrid" type="button" onclick="setCustomBaseLayer('hybrid')" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-satellite"></i><span>Google Hybrid</span>
                         </button>
-                        <button id="btn-style-gmapsapi" onclick="setCustomBaseLayer('gmapsapi')" class="col-span-2 py-1.5 px-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-400 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
+                        <button id="btn-style-gmapsapi" type="button" onclick="setCustomBaseLayer('gmapsapi')" class="col-span-2 py-1.5 px-2 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-400 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
                             <i class="fa-solid fa-road text-emerald-700"></i><span>Google Roads (No Labels - API)</span>
                         </button>
                     </div>
 
                     <div class="pt-2 border-t border-slate-200 space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <label class="text-[10px] font-bold text-slate-700 flex items-center gap-1">
+                            <label for="gmaps-api-key-input" class="text-[10px] font-bold text-slate-700 flex items-center gap-1">
                                 <i class="fa-solid fa-key text-amber-600"></i>
                                 <span>Google Maps API Key (Local Only)</span>
                             </label>
@@ -410,11 +412,11 @@
                         <div id="gmaps-api-panel" class="space-y-1.5">
                             <div class="flex gap-1">
                                 <input id="gmaps-api-key-input" type="password" placeholder="Paste API Key..." class="flex-1 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-emerald-600">
-                                <button onclick="applyGoogleMapsApiKey()" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Apply Key</button>
+                                <button type="button" onclick="applyGoogleMapsApiKey()" class="px-2 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Apply Key</button>
                             </div>
                             <div class="flex items-center justify-between text-[9px]">
                                 <span id="gmaps-api-status" class="text-slate-500 font-medium">Key இல்லை — இலவச மேப் இயங்கும்.</span>
-                                <button onclick="clearGoogleMapsApiKey()" class="text-rose-600 hover:underline font-bold">Clear</button>
+                                <button type="button" onclick="clearGoogleMapsApiKey()" class="text-rose-600 hover:underline font-bold">Clear</button>
                             </div>
                         </div>
                     </div>
@@ -444,10 +446,10 @@
                 </div>
                 <div id="sec-roads-body" class="space-y-2">
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-load-osm-roads" onclick="loadOverpassRoads()" class="py-1.5 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-load-osm-roads" type="button" onclick="loadOverpassRoads()" class="py-1.5 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-cloud-arrow-down"></i><span>Load Clear Roads</span>
                         </button>
-                        <button onclick="clearOverpassRoads()" class="py-1.5 px-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-bold">
+                        <button type="button" onclick="clearOverpassRoads()" class="py-1.5 px-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-lg text-[10px] font-bold">
                             Clear Roads
                         </button>
                     </div>
@@ -471,28 +473,28 @@
                 </div>
             </section>
 
-            <!-- 3. GN Boundaries (Strict 5-Element Scope) -->
+            <!-- 3. GN Boundaries & DS Office Full Map -->
             <section class="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2">
                 <div class="flex items-center justify-between gap-1">
                     <span class="text-[11px] font-bold text-slate-700 flex items-center gap-1.5 truncate">
                         <i class="fa-solid fa-draw-polygon text-slate-900"></i>
-                        <span class="truncate">3. GN எல்லைகள்</span>
+                        <span class="truncate">3. GN எல்லைகள் &amp; DS Office</span>
                     </span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button onclick="clearGNLayers()" class="text-[10px] text-rose-600 hover:underline font-bold">Clear</button>
+                        <button type="button" onclick="clearGNLayers()" class="text-[10px] text-rose-600 hover:underline font-bold">Clear</button>
                         <button type="button" onclick="toggleSection('sec-gn-body', this)" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700 flex items-center gap-1">
                             <i class="fa-solid fa-eye-slash"></i><span>Hide</span>
                         </button>
                     </div>
                 </div>
                 <div id="sec-gn-body" class="space-y-2">
-                    <!-- (1) Auto-fetch ./data/output.json + IndexedDB cache status + Clear Cache -->
+                    <!-- Auto-fetch ./data/output.json + IndexedDB offline cache status + Clear Cache -->
                     <div class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-1.5 text-[10px]">
                         <span id="gn-cache-status" class="font-bold text-slate-700 truncate">./data/output.json ஏற்றப்படுகிறது...</span>
                         <button type="button" onclick="clearOfflineCache()" class="shrink-0 text-rose-600 hover:underline font-bold">Clear Cache</button>
                     </div>
 
-                    <!-- (2) District Filter Dropdown -->
+                    <!-- District Filter Dropdown -->
                     <div>
                         <label for="district-filter-select" class="block text-[10px] font-bold text-slate-700 mb-0.5">District Filter (மாவட்டம்)</label>
                         <select id="district-filter-select" onchange="populateDSFilter(); runGNSearch();" class="w-full px-2 py-1.5 text-[10px] font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
@@ -500,11 +502,11 @@
                         </select>
                     </div>
 
-                    <!-- (2b) DS Division (DS Office) Cascading Filter + Full DS Map -->
+                    <!-- Cascading DS Division (DS Office) Dropdown + Full DS Map -->
                     <div>
                         <label for="ds-filter-select" class="block text-[10px] font-bold text-slate-700 mb-0.5">பிரதேச செயலர் பிரிவு (DS Division)</label>
                         <div class="flex gap-1">
-                            <select id="ds-filter-select" onchange="runGNSearch()" class="flex-1 px-2 py-1.5 text-[10px] font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
+                            <select id="ds-filter-select" onchange="runGNSearch()" class="flex-1 min-w-0 px-2 py-1.5 text-[10px] font-bold bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
                                 <option value="ALL">All DS Divisions</option>
                             </select>
                             <button type="button" onclick="addEntireDSDivisionMap()" class="px-2.5 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">
@@ -513,22 +515,22 @@
                         </div>
                     </div>
 
-                    <!-- (3) GN Search Input + Results with + Add -->
+                    <!-- GN Search Input + Results with + Add -->
                     <div>
                         <label for="gn-search-input" class="block text-[10px] font-bold text-slate-700 mb-0.5">Search GN Name / Code / DS</label>
                         <input id="gn-search-input" type="text" oninput="runGNSearch()" placeholder="e.g. Atchuvely, J/287..." class="w-full px-2 py-1.5 text-[10px] bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-slate-900">
                     </div>
                     <div id="gn-search-results" class="hidden max-h-36 overflow-y-auto slim-scroll bg-white border border-slate-200 rounded-lg divide-y divide-slate-100"></div>
 
-                    <!-- (4) Local Upload JSON / GeoJSON -->
+                    <!-- Local Upload JSON / GeoJSON / TopoJSON -->
                     <label class="w-full py-2 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-2 cursor-pointer transition">
                         <i class="fa-solid fa-upload"></i>
                         <span>Upload JSON / GeoJSON</span>
                         <input type="file" id="gn-file-input" accept=".json,.geojson,.topojson" multiple class="hidden" onchange="handleGNUpload(event)">
                     </label>
 
-                    <!-- (5) Sample 3 GN (Atchuvely) -->
-                    <button onclick="loadSampleGN()" class="w-full py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
+                    <!-- Sample 3 GN (Atchuvely) -->
+                    <button type="button" onclick="loadSampleGN()" class="w-full py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1.5">
                         <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i>
                         <span>மாதிரி 3 GN எல்லைகள் (Atchuvely)</span>
                     </button>
@@ -619,9 +621,9 @@
                     </div>
 
                     <div class="grid grid-cols-3 gap-1">
-                        <button id="btn-draw-phmm" onclick="togglePHMMDraw()" class="py-1 px-1.5 bg-white border border-slate-300 hover:bg-emerald-50 text-slate-800 rounded-lg text-[10px] font-bold">Draw</button>
-                        <button onclick="finishPHMMLine()" class="py-1 px-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 rounded-lg text-[10px] font-bold">Finish</button>
-                        <button onclick="clearPHMMLines()" class="py-1 px-1.5 bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-lg text-[10px] font-bold">Clear</button>
+                        <button id="btn-draw-phmm" type="button" onclick="togglePHMMDraw()" class="py-1 px-1.5 bg-white border border-slate-300 hover:bg-emerald-50 text-slate-800 rounded-lg text-[10px] font-bold">Draw</button>
+                        <button type="button" onclick="finishPHMMLine()" class="py-1 px-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 rounded-lg text-[10px] font-bold">Finish</button>
+                        <button type="button" onclick="clearPHMMLines()" class="py-1 px-1.5 bg-white border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-lg text-[10px] font-bold">Clear</button>
                     </div>
                 </div>
             </section>
@@ -655,10 +657,10 @@
                     <input id="marker-label-input" type="text" placeholder="இடத்தின் பெயர் (Optional custom label)" class="w-full px-2.5 py-1.5 text-[11px] bg-white border border-slate-300 rounded-lg">
 
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-tap-pin" onclick="toggleTapPinMode()" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button id="btn-tap-pin" type="button" onclick="toggleTapPinMode()" class="py-1.5 px-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-hand-pointer"></i><span>Tap to Pin</span>
                         </button>
-                        <button onclick="pinMyGPS()" class="py-1.5 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
+                        <button type="button" onclick="pinMyGPS()" class="py-1.5 px-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-[10px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-crosshairs"></i><span>Live GPS</span>
                         </button>
                     </div>
@@ -666,7 +668,7 @@
                     <div class="flex gap-1">
                         <input id="manual-lat-input" type="text" placeholder="Lat (9.7445)" class="w-1/2 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg">
                         <input id="manual-lng-input" type="text" placeholder="Lng (80.0682)" class="w-1/2 px-2 py-1 text-[10px] bg-white border border-slate-300 rounded-lg">
-                        <button onclick="addManualLatLngPin()" class="px-2 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Add</button>
+                        <button type="button" onclick="addManualLatLngPin()" class="px-2 py-1 bg-slate-900 text-white rounded-lg text-[10px] font-bold whitespace-nowrap">Add</button>
                     </div>
 
                     <p class="text-[9px] text-slate-500">Auto-numbers automatically (e.g. S1, S2, S3) when multiple pins share a category.</p>
@@ -699,19 +701,19 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-paper-a3" onclick="setPaperSize('A3')" class="py-1.5 px-2 bg-slate-900 text-white rounded-lg text-[11px] font-bold">A3</button>
-                        <button id="btn-paper-a4" onclick="setPaperSize('A4')" class="py-1.5 px-2 bg-white border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold">A4</button>
+                        <button id="btn-paper-a3" type="button" onclick="setPaperSize('A3')" class="py-1.5 px-2 bg-slate-900 text-white rounded-lg text-[11px] font-bold">A3</button>
+                        <button id="btn-paper-a4" type="button" onclick="setPaperSize('A4')" class="py-1.5 px-2 bg-white border border-slate-300 text-slate-800 rounded-lg text-[11px] font-bold">A4</button>
                     </div>
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button id="btn-orient-landscape" onclick="setOrientation('landscape')" class="py-1 px-2 bg-slate-800 text-white rounded-lg text-[10px] font-bold">Landscape</button>
-                        <button id="btn-orient-portrait" onclick="setOrientation('portrait')" class="py-1 px-2 bg-white border border-slate-300 text-slate-800 rounded-lg text-[10px] font-bold">Portrait</button>
+                        <button id="btn-orient-landscape" type="button" onclick="setOrientation('landscape')" class="py-1 px-2 bg-slate-800 text-white rounded-lg text-[10px] font-bold">Landscape</button>
+                        <button id="btn-orient-portrait" type="button" onclick="setOrientation('portrait')" class="py-1 px-2 bg-white border border-slate-300 text-slate-800 rounded-lg text-[10px] font-bold">Portrait</button>
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5 pt-1">
-                        <button onclick="exportPaperPNG()" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                        <button type="button" onclick="exportPaperPNG()" class="py-2 px-2 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-download"></i><span id="png-btn-text">A3 PNG</span>
                         </button>
-                        <button onclick="printPaperMap()" class="py-2 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
+                        <button type="button" onclick="printPaperMap()" class="py-2 px-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-[11px] font-bold flex items-center justify-center gap-1">
                             <i class="fa-solid fa-print"></i><span id="print-btn-text">A3 Print/PDF</span>
                         </button>
                     </div>
@@ -772,12 +774,12 @@
         <!-- Compact Collapsible Floating Zoom Pill -->
         <div id="zoom-widget" class="fixed bottom-4 right-4 flex items-center gap-1.5">
             <div id="zoom-popover" class="hidden bg-white/95 border border-slate-300 rounded-full shadow-xl px-2.5 py-1.5 flex items-center gap-2">
-                <button onclick="map.zoomOut(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">-</button>
+                <button type="button" onclick="map.zoomOut(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">-</button>
                 <input id="zoom-slider" type="range" min="1" max="20" step="0.5" value="13.5" oninput="map.setZoom(parseFloat(this.value))" class="w-24 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-slate-900">
-                <button onclick="map.zoomIn(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">+</button>
-                <button onclick="fitAllGN()" class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Fit</button>
+                <button type="button" onclick="map.zoomIn(0.5)" class="w-6 h-6 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs flex items-center justify-center">+</button>
+                <button type="button" onclick="fitAllGN()" class="px-2 py-0.5 rounded-full bg-slate-900 text-white text-[10px] font-bold">Fit</button>
             </div>
-            <button id="zoom-pill-btn" onclick="toggleZoomPopover()" class="bg-slate-900 text-white px-3 py-1.5 rounded-full shadow-xl text-xs font-extrabold tracking-wide flex items-center gap-1 hover:bg-slate-800">
+            <button id="zoom-pill-btn" type="button" onclick="toggleZoomPopover()" class="bg-slate-900 text-white px-3 py-1.5 rounded-full shadow-xl text-xs font-extrabold tracking-wide flex items-center gap-1 hover:bg-slate-800">
                 <i class="fa-solid fa-magnifying-glass text-[10px]"></i>
                 <span id="zoom-level-text">13.5x</span>
             </button>
@@ -848,16 +850,21 @@
         const GMAPS_KEY_STORAGE = 'sl_area_map_gmaps_api_key';
         let gmapsScriptLoaded = false;
 
+        function readLocalStorageSafe(key, fallback = '') {
+            try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+        }
+        function writeLocalStorageSafe(key, value) {
+            try { localStorage.setItem(key, value); } catch (e) {}
+        }
+
         (function initGmapsKeyUI() {
-            try {
-                const saved = localStorage.getItem(GMAPS_KEY_STORAGE) || '';
-                if (saved) {
-                    document.getElementById('gmaps-api-key-input').value = saved;
-                    const st = document.getElementById('gmaps-api-status');
-                    st.textContent = 'API Key சேமிக்கப்பட்டுள்ளது (Local).';
-                    st.className = 'text-emerald-700 font-bold';
-                }
-            } catch (e) {}
+            const saved = readLocalStorageSafe(GMAPS_KEY_STORAGE, '');
+            if (saved) {
+                document.getElementById('gmaps-api-key-input').value = saved;
+                const st = document.getElementById('gmaps-api-status');
+                st.textContent = 'API Key சேமிக்கப்பட்டுள்ளது (Local).';
+                st.className = 'text-emerald-700 font-bold';
+            }
         })();
 
         function toggleApiKeySection() {
@@ -878,7 +885,7 @@
                 st.className = 'text-rose-600 font-bold';
                 return;
             }
-            try { localStorage.setItem(GMAPS_KEY_STORAGE, key); } catch (e) {}
+            writeLocalStorageSafe(GMAPS_KEY_STORAGE, key);
             st.textContent = 'Key சேமிக்கப்பட்டது! மேலே API பட்டனைத் தட்டவும்.';
             st.className = 'text-emerald-700 font-bold';
             gmapsScriptLoaded = false;
@@ -917,7 +924,7 @@
 
         async function setCustomBaseLayer(style) {
             if (style === 'gmapsapi') {
-                const key = (localStorage.getItem(GMAPS_KEY_STORAGE) || document.getElementById('gmaps-api-key-input').value || '').trim();
+                const key = (readLocalStorageSafe(GMAPS_KEY_STORAGE, '') || document.getElementById('gmaps-api-key-input').value || '').trim();
                 const st = document.getElementById('gmaps-api-status');
                 if (!key) {
                     st.textContent = 'முதலில் API Key-ஐ உள்ளிட்டு Apply Key அழுத்தவும்.';
@@ -1202,7 +1209,7 @@
             }
         }
 
-        // Master GN Index (On-Demand Search & + Add)
+        // Master GN Index (On-Demand Search, DS Office Full Map & + Add)
         const GN_TINT_PALETTE = [
             '#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6',
             '#f97316', '#14b8a6', '#6366f1', '#06b6d4', '#84cc16'
@@ -1287,6 +1294,7 @@
                 sortedDS.map(d => '<option value="' + d.replace(/"/g, '&quot;') + '">' + d + '</option>').join('');
         }
 
+        // DS Office Full Map: loads ALL constituent GNs (even 150+) as uniform #0f172a GN boundaries
         function addEntireDSDivisionMap() {
             const dist = document.getElementById('district-filter-select')?.value || 'ALL';
             const ds = document.getElementById('ds-filter-select')?.value || 'ALL';
@@ -1303,6 +1311,14 @@
                 return;
             }
 
+            isDSOnlyMode = true;
+            const phmmToggle = document.getElementById('gn-as-phmm-toggle');
+            if (phmmToggle) phmmToggle.checked = false;
+            const diffSel = document.getElementById('gn-diff-mode-select');
+            if (diffSel) diffSel.value = 'none';
+            const lblToggle = document.getElementById('master-gn-labels-toggle');
+            if (lblToggle && matches.length > 60) lblToggle.checked = false;
+
             clearGNLayers();
             const fc = {
                 type: 'FeatureCollection',
@@ -1315,7 +1331,7 @@
                 titleInput.value = 'Area Map - ' + ds;
                 updateMapTitle();
             }
-            showToast(ds + ' (' + matches.length + ' GN) வரைபடம் உருவாக்கப்பட்டது!', 'success');
+            showToast(ds + ' (' + matches.length + ' GN) DS வரைபடம் உருவாக்கப்பட்டது!', 'success');
         }
 
         async function autoLoadOutputJSON() {
@@ -1379,6 +1395,7 @@
         }
 
         function addGNFromIndex(id) {
+            isDSOnlyMode = false;
             const m = masterGNIndex.find(x => x.id === id);
             if (!m) return;
             const display = m.code ? (m.name + ' (' + m.code + ')') : m.name;
@@ -1391,6 +1408,7 @@
 
         // GN & PHMM Boundaries
         let gnItems = [];
+        let isDSOnlyMode = false;
         let maskLayer = null;
         let unifiedGNLayer = null;
         let unifiedPHMMLayer = null;
@@ -1398,12 +1416,11 @@
         const GN_LABEL_STORAGE_KEY = 'sl_phi_gn_labels_v1';
 
         function loadGNLabelStore() {
-            try { return JSON.parse(localStorage.getItem(GN_LABEL_STORAGE_KEY) || '{}'); }
+            try { return JSON.parse(readLocalStorageSafe(GN_LABEL_STORAGE_KEY, '{}')); }
             catch (e) { return {}; }
         }
         function saveGNLabelStore(store) {
-            try { localStorage.setItem(GN_LABEL_STORAGE_KEY, JSON.stringify(store)); }
-            catch (e) {}
+            writeLocalStorageSafe(GN_LABEL_STORAGE_KEY, JSON.stringify(store));
         }
 
         function getLabelHtml(text) {
@@ -1447,7 +1464,7 @@
         }
 
         function resetGNLabels() {
-            localStorage.removeItem(GN_LABEL_STORAGE_KEY);
+            try { localStorage.removeItem(GN_LABEL_STORAGE_KEY); } catch (e) {}
             gnItems.forEach(item => {
                 item.displayName = item.name;
                 item.showLabel = true;
@@ -1515,6 +1532,7 @@
                             showToast('TopoJSON indexed & cached offline!', 'success');
                             return;
                         }
+                        isDSOnlyMode = false;
                         const name = file.name.replace(/\.(geo)?json$/i, '');
                         const gj = normalizeGeoJSON(raw, name);
                         if (gj) addGNItem(name, gj);
@@ -1568,7 +1586,7 @@
 
             const layer = L.geoJSON(geojson, {
                 pane: 'gnTintPane',
-                style: { color: '#000000', weight: gnW, fillOpacity: 0.02, fillColor: tintColor }
+                style: { color: '#0f172a', weight: gnW, fillOpacity: 0, fillColor: '#ffffff' }
             }).addTo(map);
 
             const item = {
@@ -1600,7 +1618,7 @@
             const useAsPHMM = document.getElementById('gn-as-phmm-toggle').checked;
             const useSingleStroke = document.getElementById('single-stroke-toggle').checked;
             const diffMode = document.getElementById('gn-diff-mode-select')?.value || 'tint';
-            const tintOpacity = diffMode === 'tint' ? 0.18 : 0;
+            const tintOpacity = (isDSOnlyMode || diffMode !== 'tint') ? 0 : 0.18;
 
             if (unifiedGNLayer) { map.removeLayer(unifiedGNLayer); unifiedGNLayer = null; }
             if (unifiedPHMMLayer) { map.removeLayer(unifiedPHMMLayer); unifiedPHMMLayer = null; }
@@ -1618,12 +1636,12 @@
                 item.layer.setStyle({
                     stroke: !useSingleStroke,
                     weight: useSingleStroke ? 0 : gnW,
-                    color: '#000000',
-                    fillColor: diffMode === 'tint' ? item.tintColor : '#ffffff',
+                    color: '#0f172a',
+                    fillColor: (!isDSOnlyMode && diffMode === 'tint') ? item.tintColor : '#ffffff',
                     fillOpacity: tintOpacity
                 });
 
-                if (diffMode === 'ribbon') {
+                if (!isDSOnlyMode && diffMode === 'ribbon') {
                     const innerGJ = buildOffsetPHMMGeoJSON(item.geojson, Math.max(4, offsetM * 0.5));
                     item.tintOverlay = L.geoJSON(innerGJ, {
                         pane: 'gnTintPane',
@@ -1642,14 +1660,14 @@
                 const mesh = buildTopoJSONMeshLines();
                 if (mesh) {
                     unifiedGNLayer = L.geoJSON(mesh, {
-                        style: { color: '#000000', weight: gnW, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }
+                        style: { color: '#0f172a', weight: gnW, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }
                     }).addTo(map);
                 } else {
-                    gnItems.forEach(item => item.layer.setStyle({ stroke: true, weight: gnW, color: '#000000' }));
+                    gnItems.forEach(item => item.layer.setStyle({ stroke: true, weight: gnW, color: '#0f172a' }));
                 }
             }
 
-            if (useAsPHMM) {
+            if (useAsPHMM && !isDSOnlyMode) {
                 gnItems.forEach(item => {
                     const offsetGJ = buildOffsetPHMMGeoJSON(item.geojson, offsetM);
                     item.phmmOverlay = L.geoJSON(offsetGJ, {
@@ -1702,10 +1720,10 @@
                     '<div class="flex items-center justify-between gap-1 text-[10px] font-bold">' +
                         '<label class="flex items-center gap-1.5 truncate cursor-pointer">' +
                             '<input type="checkbox" ' + (item.showLabel ? 'checked' : '') + ' onchange="toggleGNLabelVisibility(' + item.id + ', this.checked)" class="accent-slate-900">' +
-                            '<span class="inline-block w-2.5 h-2.5 rounded-sm shrink-0 border border-slate-300" style="background:' + item.tintColor + ';opacity:0.65;"></span>' +
+                            '<span class="inline-block w-2.5 h-2.5 rounded-sm shrink-0 border border-slate-300" style="background:' + (isDSOnlyMode ? '#0f172a' : item.tintColor) + ';opacity:0.65;"></span>' +
                             '<span class="truncate text-slate-700">' + item.name + '</span>' +
                         '</label>' +
-                        '<button onclick="removeGNItem(' + item.id + ')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>' +
+                        '<button type="button" onclick="removeGNItem(' + item.id + ')" class="text-slate-400 hover:text-rose-600"><i class="fa-solid fa-trash"></i></button>' +
                     '</div>' +
                     '<input type="text" value="' + escapedVal + '" oninput="updateGNLabelText(' + item.id + ', this.value)" placeholder="Custom Label Name" class="w-full px-1.5 py-0.5 text-[10px] bg-slate-50 border border-slate-200 rounded focus:outline-none focus:ring-1 focus:ring-slate-900">' +
                 '</div>';
@@ -1774,6 +1792,7 @@
         }
 
         function loadSampleGN() {
+            isDSOnlyMode = false;
             clearGNLayers();
             const samples = [
                 { name: 'Atchuvely West (J/287)', coords: [[[80.056,9.749],[80.068,9.751],[80.070,9.741],[80.057,9.739],[80.056,9.749]]] },
@@ -1934,7 +1953,7 @@
                     if (target) {
                         target.lat = pos.lat;
                         target.lng = pos.lng;
-                        try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
+                        writeLocalStorageSafe('sl_phi_markers_v2', JSON.stringify(savedMarkers));
                     }
                 });
                 leafletMarkerMap[m.id] = lm;
@@ -1944,11 +1963,11 @@
             list.innerHTML = enriched.map(m => {
                 const labelText = m.name || m.defaultLabel;
                 return '<div class="flex items-center justify-between bg-white border border-slate-200 rounded-lg px-2 py-1 text-[10px]">' +
-                    '<button onclick="map.setView([' + m.lat + ',' + m.lng + '], 16)" class="flex items-center gap-1.5 font-bold text-slate-800 truncate">' +
+                    '<button type="button" onclick="map.setView([' + m.lat + ',' + m.lng + '], 16)" class="flex items-center gap-1.5 font-bold text-slate-800 truncate">' +
                         '<span class="px-1 rounded text-white text-[9px]" style="background:' + m.color + '">' + m.badge + '</span>' +
                         '<span class="truncate">' + labelText + '</span>' +
                     '</button>' +
-                    '<button onclick="deleteSavedMarker(' + m.id + ')" class="text-slate-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-trash"></i></button>' +
+                    '<button type="button" onclick="deleteSavedMarker(' + m.id + ')" class="text-slate-400 hover:text-rose-600 ml-1"><i class="fa-solid fa-trash"></i></button>' +
                 '</div>';
             }).join('');
 
@@ -1976,19 +1995,19 @@
             const id = Date.now() + Math.floor(Math.random() * 1000);
             savedMarkers.push({ id, code, name: customName, lat, lng });
             if (!skipSave) {
-                try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
+                writeLocalStorageSafe('sl_phi_markers_v2', JSON.stringify(savedMarkers));
             }
             renderAllMarkersAndLegend();
         }
 
         function deleteSavedMarker(id) {
             savedMarkers = savedMarkers.filter(m => m.id !== id);
-            try { localStorage.setItem('sl_phi_markers_v2', JSON.stringify(savedMarkers)); } catch (e) {}
+            writeLocalStorageSafe('sl_phi_markers_v2', JSON.stringify(savedMarkers));
             renderAllMarkersAndLegend();
         }
 
         try {
-            const raw = JSON.parse(localStorage.getItem('sl_phi_markers_v2') || '[]');
+            const raw = JSON.parse(readLocalStorageSafe('sl_phi_markers_v2', '[]'));
             raw.forEach(m => savedMarkers.push({ id: m.id || (Date.now() + Math.floor(Math.random() * 10000)), code: m.code, name: m.name, lat: m.lat, lng: m.lng }));
             renderAllMarkersAndLegend();
         } catch (e) {}
